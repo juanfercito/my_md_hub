@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <title>Visor y Editor Markdown</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/highlight/github.min.css" id="hljs-theme-light">
+  <link rel="stylesheet" href="vendor/highlight/github-dark.min.css" id="hljs-theme-dark" disabled>
+  <script src="vendor/highlight/highlight.min.js"></script>
+  <script type="text/javascript" src="/eel.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="left-tools">
+      <span id="file-status-badge" class="badge">Lectura</span>
+      <span id="file-name" class="file-title">Sin archivo seleccionado</span>
+    </div>
+
+    <div class="right-tools">
+      <button id="btn-open" onclick="openFileDialog()">📂 Abrir</button>
+      <button id="btn-new" onclick="createNewFile()">➕ Nuevo</button>
+      <button id="btn-edit" onclick="enableEditMode()">✏️ Editar</button>
+
+      <button id="btn-lint" class="btn-lint hidden" onclick="checkFormatting()">🔍 Revisar formato</button>
+      <button id="btn-autofix" class="btn-lint hidden" onclick="autofixFormatting()">✨ Autocorregir</button>
+      <button id="btn-save" class="btn-primary hidden" onclick="saveCurrentFile()">💾 Guardar</button>
+      <button id="btn-restore" class="btn-warning hidden" onclick="restoreBackup()">↺ Restaurar Backup</button>
+      <button id="btn-cancel" class="btn-danger hidden" onclick="cancelEditMode()">❌ Cancelar</button>
+    </div>
+  </header>
+
+  <div id="toast-notification" class="toast hidden"></div>
+
+  <main class="content-container">
+    <div id="view-mode" class="markdown-body">
+      <div class="empty-state">
+        <p>No hay ningún archivo abierto.</p>
+        <p>Haz clic en <strong>📂 Abrir</strong> o <strong>➕ Nuevo</strong> para comenzar.</p>
+      </div>
+    </div>
+
+    <div id="editor-toolbar" class="editor-toolbar hidden"></div>
+
+    <textarea id="editor-mode" class="code-editor hidden" placeholder="Escribe tu Markdown aquí..."></textarea>
+
+    <div id="lint-panel" class="lint-panel hidden"></div>
+  </main>
+
+  <script src="main.js"></script>
+  <script src="editor-menu.js"></script>
+</body>
+</html>

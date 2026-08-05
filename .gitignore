@@ -1,0 +1,14 @@
+# Entorno y Secretos
+.env
+*.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+env/
+
+# Builds / Ejecutables locales
+dist/
+build/
+*.exe
