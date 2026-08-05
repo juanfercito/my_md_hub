@@ -43,11 +43,11 @@ bash packaging/linux/install_linux.sh
 
 ```powershell
 pip install -r requirements.txt pyinstaller
-pyinstaller --name "LocalMDHub" --windowed --add-data "gui/web;gui/web" --icon "assets\icon.ico" main.py
+pyinstaller --name "MyMDHub" --windowed --add-data "gui/web;gui/web" --icon "assets\icon.ico" main.py
 packaging\windows\install_windows.bat
 ```
 
-Después de instalar, haz clic derecho en cualquier `.md` → **Abrir con** → **Local MD Hub**.
+Después de instalar, haz clic derecho en cualquier `.md` → **Abrir con** → **My MD Hub**.
 
 ## Uso en modo desarrollo (sin empaquetar)
 
