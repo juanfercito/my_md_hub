@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 # Cargar variables del archivo .env si existe
 load_dotenv()
 
-APP_NAME = "Local MD Hub"
+APP_NAME = "My MD Hub"
 DEFAULT_THEME = os.getenv("APP_THEME", "system")
 
 # Rutas agnósticas (Funcionan en Windows/Ubuntu y en la máquina de cualquier usuario)

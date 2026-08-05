@@ -1,5 +1,5 @@
 # My MD Hub
-####***version 1.0***
+***version 1.0***
 
 Visor y editor de archivos Markdown para escritorio — local, ligero y
 100% funcional sin conexión a internet. Construido con Python (Eel) +
@@ -31,8 +31,11 @@ con doble clic en cualquier `.md`.
 
 ```bash
 sudo apt install python3-tk chromium-browser
-pip install -r requirements.txt pyinstaller
-pyinstaller --name "LocalMDHub" --windowed --add-data "gui/web:gui/web" --icon "assets/icon.ico" main.py
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+pip install pyinstaller          # <- herramienta de build, no va en requirements.txt
+pyinstaller --name "MyMDHub" --windowed --add-data "gui/web:gui/web" --icon "assets/icon.ico" main.py
 bash packaging/linux/install_linux.sh
 ```
 
