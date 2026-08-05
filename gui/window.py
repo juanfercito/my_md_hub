@@ -1,17 +1,24 @@
 import os
+import sys
+from dataclasses import asdict
 from urllib.parse import quote
 import eel
 import tkinter as tk
 from tkinter import filedialog
-from dataclasses import asdict
-from core.linter import lint_md, autofix_md
 
 from core.parser import MDParser
 from core.file_handler import FileHandler
+from core.linter import lint_md, autofix_md
 from config import DEFAULT_THEME
 
 parser = MDParser()
 file_handler = FileHandler()
+
+
+def resource_path(relative_path: str) -> str:
+    """Resuelve rutas tanto en desarrollo como empaquetado con PyInstaller."""
+    base_path = getattr(sys, "_MEIPASS", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    return os.path.join(base_path, relative_path)
 
 
 def _build_response(success, content_or_error, file_path):
@@ -58,50 +65,9 @@ def get_theme() -> str:
 
 
 @eel.expose
-def select_file_dialog() -> dict:
-    root = tk.Tk()
-    root.withdraw()
-    root.attributes("-topmost", True)
-
-    file_path = filedialog.askopenfilename(
-        title="Seleccionar archivo Markdown",
-        filetypes=[
-            ("Archivos Markdown", "*.md *.markdown *.txt"),
-            ("Todos los archivos", "*.*"),
-        ],
-    )
-    root.destroy()
-
-    if file_path:
-        return load_markdown_file(file_path)
-    return {"success": False, "canceled": True}
-
-# Bloque de funciones expuestas a la interfaz web para seleccionar rutas de archivo
-@eel.expose
-def select_save_path(default_name: str = "Nuevo Documento.md") -> dict:
-    root = tk.Tk()
-    root.withdraw()
-    root.attributes("-topmost", True)
-
-    file_path = filedialog.asksaveasfilename(
-        title="Guardar archivo Markdown",
-        defaultextension=".md",
-        initialfile=default_name,
-        filetypes=[
-            ("Archivos Markdown", "*.md *.markdown *.txt"),
-            ("Todos los archivos", "*.*"),
-        ],
-    )
-    root.destroy()
-
-    if file_path:
-        return {"success": True, "path": file_path}
-    return {"success": False, "canceled": True}
-
-# Bloque de funciones expuestas a la interfaz web para el linter y autofix
-@eel.expose
 def lint_markdown(content: str) -> list:
     return [asdict(issue) for issue in lint_md(content)]
+
 
 @eel.expose
 def autofix_markdown(content: str) -> dict:
@@ -112,13 +78,55 @@ def autofix_markdown(content: str) -> dict:
         "html_content": parser.parse_to_html(fixed_content),
     }
 
-# Función para iniciar la interfaz gráfica con Eel
+
+@eel.expose
+def select_file_dialog() -> dict:
+    root = tk.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    file_path = filedialog.askopenfilename(
+        title="Seleccionar archivo Markdown",
+        filetypes=[("Archivos Markdown", "*.md *.markdown *.txt"), ("Todos los archivos", "*.*")],
+    )
+    root.destroy()
+    if file_path:
+        return load_markdown_file(file_path)
+    return {"success": False, "canceled": True}
+
+
+@eel.expose
+def select_save_path(default_name: str = "Nuevo Documento.md") -> dict:
+    root = tk.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    file_path = filedialog.asksaveasfilename(
+        title="Guardar archivo Markdown",
+        defaultextension=".md",
+        initialfile=default_name,
+        filetypes=[("Archivos Markdown", "*.md *.markdown *.txt"), ("Todos los archivos", "*.*")],
+    )
+    root.destroy()
+    if file_path:
+        return {"success": True, "path": file_path}
+    return {"success": False, "canceled": True}
+
+
 def launch_gui(file_path_to_open: str = None):
-    web_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
+    web_dir = resource_path("gui/web")
     eel.init(web_dir)
 
     start_page = "index.html"
     if file_path_to_open:
         start_page = f"index.html?file={quote(file_path_to_open)}"
 
-    eel.start(start_page, size=(1024, 728), port=8080)
+    try:
+        # Modo "app": ventana sin barra de navegador (Chrome/Chromium/Edge).
+        eel.start(start_page, size=(1024, 728), port=8080)
+    except (OSError, EnvironmentError):
+        print(
+            "[AVISO] No se encontró Chrome/Chromium/Edge para el modo app.\n"
+            "        Abriendo en el navegador predeterminado del sistema.\n"
+            "        Sugerencia (Ubuntu): sudo apt install chromium-browser\n"
+            "        para obtener la experiencia de ventana nativa."
+        )
+        eel.start(start_page, size=(1024, 728), port=8080, mode="default")

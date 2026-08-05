@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Local MD Hub
+Comment=Visor y editor de archivos Markdown
+Exec=/opt/localmdhub/LocalMDHub %f
+Icon=/opt/localmdhub/icon.png
+Terminal=false
+Type=Application
+Categories=Office;TextEditor;
+MimeType=text/markdown;text/x-markdown;
