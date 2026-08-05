@@ -28,6 +28,7 @@ con doble clic en cualquier `.md`.
 - Un navegador basado en Chromium instalado (Chrome, Chromium o Edge) para la ventana en modo app; si no lo tienes, la app cae automáticamente al navegador predeterminado.
 
 ### Linux (Ubuntu/Debian)
+Dentro de la carpeta del proyecto:
 
 ```bash
 sudo apt install python3-tk chromium-browser
@@ -40,8 +41,11 @@ bash packaging/linux/install_linux.sh
 ```
 
 ### Windows
+Dentro de la carpeta del proyecto:
 
 ```powershell
+python3 -m venv venv
+.\venv\Scripts\Activate.ps1      # <- o venv\Scripts\activate.bat si usas cmd
 pip install -r requirements.txt pyinstaller
 pyinstaller --name "MyMDHub" --windowed --add-data "gui/web;gui/web" --icon "assets\icon.ico" main.py
 packaging\windows\install_windows.bat
