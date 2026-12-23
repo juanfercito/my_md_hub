@@ -4,7 +4,7 @@ let originalContent = "";
 function setUIState(mode) {
   const ids = [
     "btn-open", "btn-new", "btn-edit", "btn-save", "btn-restore", "btn-cancel",
-    "btn-lint", "btn-autofix", "view-mode", "editor-mode", "editor-toolbar",
+    "btn-lint", "btn-autofix", "btn-update", "view-mode", "editor-mode", "editor-toolbar",
     "lint-panel", "file-status-badge"
   ];
 
@@ -30,6 +30,7 @@ function setUIState(mode) {
     toggle("btn-open", "remove");
     toggle("btn-new", "remove");
     toggle("btn-edit", "remove");
+    toggle("btn-update", "remove");
 
     toggle("btn-save", "add");
     toggle("btn-restore", "add");
@@ -49,6 +50,7 @@ function setUIState(mode) {
     toggle("btn-open", "add");
     toggle("btn-new", "add");
     toggle("btn-edit", "add");
+    toggle("btn-update", "add");
 
     toggle("btn-save", "remove");
     toggle("btn-restore", "remove");
@@ -225,6 +227,40 @@ async function restoreBackup() {
     showToast("Respaldo restaurado correctamente.", "success");
   } else {
     showToast(result.error, "error");
+  }
+}
+
+// Busca cambios en GitHub y, si el usuario acepta, los instala
+async function checkUpdates() {
+  const button = document.getElementById("btn-update");
+  const label = button.textContent;
+  button.disabled = true;
+
+  try {
+    button.textContent = "⏳ Buscando...";
+    const found = await eel.check_for_updates()();
+    if (!found.success) {
+      showToast(found.error, "error");
+      return;
+    }
+    if (found.changes.length === 0) {
+      showToast("Ya tienes la última versión.", "success");
+      return;
+    }
+
+    const list = found.changes.slice(0, 10).map((c) => `• ${c}`).join("\n");
+    if (!confirm(`Hay ${found.changes.length} cambio(s) nuevo(s):\n\n${list}\n\n¿Instalar ahora?`)) return;
+
+    button.textContent = "⏳ Actualizando...";
+    const result = await eel.install_updates()();
+    if (result.success) {
+      alert("Actualización instalada. Cierra y vuelve a abrir My MD Hub para aplicarla.");
+    } else {
+      showToast(result.error, "error");
+    }
+  } finally {
+    button.textContent = label;
+    button.disabled = false;
   }
 }
 

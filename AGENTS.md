@@ -36,11 +36,11 @@ de lectura obligatoria antes del primer cambio.
 |---|---|
 | `main.py` | Arranque; recibe la ruta del archivo a abrir |
 | `config.py` | Constantes y variables de entorno |
-| `core/` | Lógica pura: `parser.py`, `file_handler.py`, `linter.py` |
+| `core/` | Lógica pura: `parser.py`, `file_handler.py`, `linter.py`, `security.py`, `updater.py` |
 | `gui/window.py` | Puente Eel entre Python y la interfaz; diálogos de archivo |
 | `gui/web/` | Interfaz: `index.html`, `main.js`, `editor-menu.js`, `styles.css` |
 | `packaging/` | Instaladores para Linux y Windows |
 | `MyMDHub.spec` | Configuración de PyInstaller |
 
 Ejecución en desarrollo: `python main.py [archivo.md]` dentro del `venv`.
-No hay pruebas automatizadas todavía.
+Pruebas: `python -m unittest discover -s tests -t .`

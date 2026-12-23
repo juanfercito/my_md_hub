@@ -32,3 +32,13 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
   fijo 8080 se sustituye por uno libre para poder abrir varios archivos a la vez.
 - **Pruebas:** `tests/test_security.py` y servidor real en Linux (la conexión
   propia responde; las ajenas se cierran sin ejecutar nada). No probado en Windows.
+
+## 2026-12-23 — Claude (agente IA), autorizado por el administrador
+
+- **Commit:** `feat: actualizador integrado e instalación desde el repositorio`
+- **Detalle:** botón "Buscar actualizaciones" (`core/updater.py`): trae `origin/main`
+  solo en avance directo, sin sobrescribir cambios locales, e instala antes las
+  dependencias nuevas. Los instaladores dejan de usar PyInstaller: clonan el
+  repositorio en la carpeta del usuario y crean su `venv`.
+- **Pruebas:** `tests/test_updater.py` con repositorios temporales en Linux.
+  El instalador de Windows no se ha ejecutado.

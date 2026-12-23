@@ -31,27 +31,25 @@ con doble clic en cualquier `.md`.
 Dentro de la carpeta del proyecto:
 
 ```bash
-sudo apt install python3-tk chromium-browser
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-pip install pyinstaller          # <- herramienta de build, no va en requirements.txt
-pyinstaller --name "MyMDHub" --windowed --add-data "gui/web:gui/web" --icon "assets/icon.ico" main.py
+sudo apt install git python3-tk python3-venv chromium-browser
 bash packaging/linux/install_linux.sh
 ```
 
 ### Windows
-Dentro de la carpeta del proyecto:
+Requiere [Git](https://git-scm.com/download/win) y Python. Dentro de la carpeta del proyecto:
 
 ```powershell
-python3 -m venv venv
-.\venv\Scripts\Activate.ps1      # <- o venv\Scripts\activate.bat si usas cmd
-pip install -r requirements.txt pyinstaller
-pyinstaller --name "MyMDHub" --windowed --add-data "gui/web;gui/web" --icon "assets\icon.ico" main.py
 packaging\windows\install_windows.bat
 ```
 
 Después de instalar, haz clic derecho en cualquier `.md` → **Abrir con** → **My MD Hub**.
+
+## Actualizaciones
+
+El botón **🔄 Buscar actualizaciones** consulta la rama `main` del repositorio en
+GitHub, muestra los cambios pendientes y los instala si aceptas. No hace falta
+reinstalar; basta con cerrar y volver a abrir la app. Sin conexión, todo lo demás
+funciona igual.
 
 ## Uso en modo desarrollo (sin empaquetar)
 

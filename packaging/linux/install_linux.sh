@@ -1,25 +1,36 @@
 #!/bin/bash
-set -e
-INSTALL_DIR="/opt/mymdhub"
+# Instala My MD Hub como copia del repositorio, para poder actualizarlo desde la app.
+set -euo pipefail
 
-if [ ! -d "dist/MyMDHub" ]; then
-    echo "[ERROR] No se encontró dist/MyMDHub — corre pyinstaller primero."
-    exit 1
+SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+INSTALL_DIR="$HOME/.local/share/mymdhub"
+APP_DIR="$INSTALL_DIR/app"
+VENV_DIR="$INSTALL_DIR/venv"
+
+command -v git > /dev/null || { echo "[ERROR] Falta git: sudo apt install git"; exit 1; }
+python3 -c "import tkinter, venv, ensurepip" 2> /dev/null || {
+    echo "[ERROR] Faltan paquetes: sudo apt install python3-tk python3-venv"; exit 1; }
+
+mkdir -p "$INSTALL_DIR"
+if [ -d "$APP_DIR/.git" ]; then
+    git -C "$APP_DIR" pull --ff-only "$SOURCE_DIR" main
+else
+    git clone --branch main "$SOURCE_DIR" "$APP_DIR"
+    # Las actualizaciones vienen de GitHub, no de la carpeta de desarrollo
+    git -C "$APP_DIR" remote set-url origin "$(git -C "$SOURCE_DIR" remote get-url origin)"
 fi
 
-sudo mkdir -p "$INSTALL_DIR"
-sudo cp -r dist/MyMDHub/* "$INSTALL_DIR"
-sudo cp assets/icon.png "$INSTALL_DIR/icon.png"
-sudo chmod +x "$INSTALL_DIR/MyMDHub"
+python3 -m venv --clear "$VENV_DIR"
+"$VENV_DIR/bin/pip" install -r "$APP_DIR/requirements.txt"
 
 mkdir -p ~/.local/share/applications
-cp packaging/linux/mymdhub.desktop ~/.local/share/applications/
+sed -e "s|@VENV@|$VENV_DIR|g" -e "s|@APP@|$APP_DIR|g" \
+    "$APP_DIR/packaging/linux/mymdhub.desktop" > ~/.local/share/applications/mymdhub.desktop
 chmod +x ~/.local/share/applications/mymdhub.desktop
 
 mkdir -p ~/.local/share/mime/packages
-cp packaging/linux/text-markdown.xml ~/.local/share/mime/packages/
+cp "$APP_DIR/packaging/linux/text-markdown.xml" ~/.local/share/mime/packages/
 update-mime-database ~/.local/share/mime > /dev/null 2>&1 || true
-
 update-desktop-database ~/.local/share/applications > /dev/null 2>&1 || true
 xdg-mime default mymdhub.desktop text/markdown
 
@@ -29,7 +40,8 @@ if [ -d ~/Desktop ]; then
 fi
 
 echo ""
-echo "Instalado correctamente."
-echo "Verifica con:"
-echo "  xdg-mime query filetype <archivo_real>.md"
-echo "  xdg-mime query default text/markdown"
+echo "Instalado correctamente en $INSTALL_DIR"
+if [ -d /opt/mymdhub ]; then
+    echo "La versión anterior sigue en /opt/mymdhub y ya no se usa."
+    echo "Puedes borrarla con: sudo rm -rf /opt/mymdhub"
+fi

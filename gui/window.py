@@ -11,6 +11,7 @@ from core.parser import MDParser
 from core.file_handler import FileHandler
 from core.linter import lint_md, autofix_md
 from core.security import is_allowed_request
+from core import updater
 from config import DEFAULT_THEME
 
 parser = MDParser()
@@ -79,6 +80,22 @@ def autofix_markdown(content: str) -> dict:
         "fixes_applied": fixes_applied,
         "html_content": parser.parse_to_html(fixed_content),
     }
+
+
+@eel.expose
+def check_for_updates() -> dict:
+    try:
+        return {"success": True, **updater.check_updates()}
+    except updater.UpdateError as e:
+        return {"success": False, "error": str(e)}
+
+
+@eel.expose
+def install_updates() -> dict:
+    try:
+        return {"success": True, **updater.apply_update()}
+    except updater.UpdateError as e:
+        return {"success": False, "error": str(e)}
 
 
 @eel.expose

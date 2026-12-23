@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 from config import APP_NAME
@@ -29,6 +30,12 @@ def get_initial_file_path() -> str:
 
 
 if __name__ == "__main__":
+    # Con pythonw (Windows) no hay consola y escribir en ella fallaría
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w")
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w")
+
     target_file = get_initial_file_path()
 
     print("--------------------------------------------------")
