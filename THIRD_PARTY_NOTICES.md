@@ -17,6 +17,12 @@ mantener la aplicación 100% funcional sin conexión a internet.
 - **Licencia**: MIT
 - **Proyecto original**: https://github.com/trentm/python-markdown2
 
+## nh3 (Python)
+
+- **Uso**: filtrado del HTML renderizado (`core/parser.py`).
+- **Licencia**: MIT
+- **Proyecto original**: https://github.com/messense/nh3
+
 ## Eel (Python)
 
 - **Uso**: puente entre la interfaz web y la lógica Python (`gui/window.py`).

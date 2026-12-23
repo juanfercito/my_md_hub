@@ -8,6 +8,7 @@ gevent-websocket==0.10.1
 greenlet==3.5.4
 importlib_resources==7.1.0
 markdown2==2.5.5
+nh3==0.3.8
 packaging==26.3
 pyinstaller==6.21.0
 pyinstaller-hooks-contrib==2026.6

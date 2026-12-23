@@ -1,0 +1,41 @@
+import unittest
+
+from core.parser import parse_md
+
+
+class SanitizeTest(unittest.TestCase):
+    def test_removes_active_content(self):
+        cases = [
+            '<script>alert(1)</script>',
+            '<img src="x" onerror="alert(1)">',
+            '<div onclick="alert(1)">x</div>',
+            '<iframe src="https://example.com"></iframe>',
+            '[a](javascript:alert(1))',
+            '<a href="JaVaScRiPt:alert(1)">a</a>',
+            '<svg onload="alert(1)"></svg>',
+            '<style>body{display:none}</style>',
+        ]
+        for source in cases:
+            with self.subTest(source=source):
+                html = parse_md(source).lower()
+                for bad in ("<script", "onerror", "onclick", "onload", "<iframe", "javascript:", "<style"):
+                    self.assertNotIn(bad, html)
+
+    def test_keeps_normal_formatting(self):
+        html = parse_md("H<sub>2</sub>O x<sup>2</sup> **n** [web](https://example.com)\n\n| a |\n| - |\n| 1 |")
+        for good in ("<sub>2</sub>", "<sup>2</sup>", "<strong>n</strong>", 'href="https://example.com"', "<table>"):
+            self.assertIn(good, html)
+
+    def test_document_ids_cannot_shadow_the_interface(self):
+        html = parse_md('# Editor mode\n\n<div id="view-mode">x</div>')
+        self.assertIn('id="md-editor-mode"', html)
+        self.assertIn('id="md-view-mode"', html)
+
+    def test_footnote_links_still_match(self):
+        html = parse_md("Nota[^1]\n\n[^1]: pie")
+        self.assertIn('href="#md-fn-1"', html)
+        self.assertIn('id="md-fn-1"', html)
+
+
+if __name__ == "__main__":
+    unittest.main()

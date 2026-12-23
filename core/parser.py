@@ -1,4 +1,26 @@
 import markdown2
+import nh3
+
+# El HTML de un .md no es de confianza: se filtra con lista blanca antes de
+# mostrarlo, porque la interfaz tiene acceso a funciones que leen y escriben
+# archivos.
+_ID_PREFIX = "md-"
+
+_ALLOWED_ATTRIBUTES = {tag: set(attrs) for tag, attrs in nh3.ALLOWED_ATTRIBUTES.items()}
+_ALLOWED_ATTRIBUTES["*"] = {"id", "class", "title", "align"}
+
+
+def _isolate_ids(tag: str, attr: str, value: str) -> str:
+    """Evita que un id del documento suplante un elemento de la interfaz."""
+    if attr == "id":
+        return _ID_PREFIX + value
+    if attr == "href" and value.startswith("#"):
+        return "#" + _ID_PREFIX + value[1:]
+    return value
+
+
+def sanitize_html(html: str) -> str:
+    return nh3.clean(html, attributes=_ALLOWED_ATTRIBUTES, attribute_filter=_isolate_ids)
 
 class MDParser:
     def __init__(self):
@@ -18,7 +40,7 @@ class MDParser:
         """Convierte texto Markdown plano en HTML renderizable."""
         if not md_content:
             return ""
-        return markdown2.markdown(md_content, extras=self.extras)
+        return sanitize_html(markdown2.markdown(md_content, extras=self.extras))
 
 default_parser = MDParser()
 
