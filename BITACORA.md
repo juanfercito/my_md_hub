@@ -23,3 +23,12 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
 - **Efecto conocido:** las imágenes incrustadas como `data:` dejan de mostrarse.
 - **Pruebas:** 4 pruebas unitarias y servidor local en Linux (Python 3.14, entorno
   temporal). No probado en Windows, ni empaquetado, ni visualmente en la interfaz.
+
+## 2026-12-23 — Claude (agente IA), autorizado por el administrador
+
+- **Commit:** `fix: rechazar conexiones ajenas al servidor local y usar un puerto libre`
+- **Detalle:** `core/security.py` valida Host y Origin antes de atender cada
+  petición; antes, cualquier web podía llamar a las funciones de Python. El puerto
+  fijo 8080 se sustituye por uno libre para poder abrir varios archivos a la vez.
+- **Pruebas:** `tests/test_security.py` y servidor real en Linux (la conexión
+  propia responde; las ajenas se cierran sin ejecutar nada). No probado en Windows.

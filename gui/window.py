@@ -2,6 +2,7 @@ import os
 import sys
 from dataclasses import asdict
 from urllib.parse import quote
+import bottle
 import eel
 import tkinter as tk
 from tkinter import filedialog
@@ -9,6 +10,7 @@ from tkinter import filedialog
 from core.parser import MDParser
 from core.file_handler import FileHandler
 from core.linter import lint_md, autofix_md
+from core.security import is_allowed_request
 from config import DEFAULT_THEME
 
 parser = MDParser()
@@ -111,6 +113,15 @@ def select_save_path(default_name: str = "Nuevo Documento.md") -> dict:
     return {"success": False, "canceled": True}
 
 
+def _reject_foreign_requests():
+    request = bottle.request
+    if not is_allowed_request(request.path, request.get_header("Host", ""), request.get_header("Origin", "")):
+        bottle.abort(403, "Origen no permitido.")
+
+
+bottle.default_app().add_hook("before_request", _reject_foreign_requests)
+
+
 def launch_gui(file_path_to_open: str = None):
     web_dir = resource_path("gui/web")
     eel.init(web_dir)
@@ -121,7 +132,7 @@ def launch_gui(file_path_to_open: str = None):
 
     try:
         # Modo "app": ventana sin barra de navegador (Chrome/Chromium/Edge).
-        eel.start(start_page, size=(1024, 728), port=8080)
+        eel.start(start_page, size=(1024, 728), port=0)
     except (OSError, EnvironmentError):
         print(
             "[AVISO] No se encontró Chrome/Chromium/Edge para el modo app.\n"
@@ -129,4 +140,4 @@ def launch_gui(file_path_to_open: str = None):
             "        Sugerencia (Ubuntu): sudo apt install chromium-browser\n"
             "        para obtener la experiencia de ventana nativa."
         )
-        eel.start(start_page, size=(1024, 728), port=8080, mode="default")
+        eel.start(start_page, size=(1024, 728), port=0, mode="default")
