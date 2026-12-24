@@ -325,6 +325,9 @@ async function checkUpdates() {
       showToast(found.error, "error");
       return;
     }
+    if (found.advisories?.length) {
+      alert(`⚠️ Avisos de seguridad en componentes de la app:\n\n${found.advisories.slice(0, 8).join("\n\n")}`);
+    }
     if (found.changes.length === 0) {
       showToast("Ya tienes la última versión.", "success");
       return;

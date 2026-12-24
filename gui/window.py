@@ -12,6 +12,7 @@ from core.file_handler import FileHandler
 from core.linter import lint_md, autofix_md
 from core.security import is_allowed_request
 from core import updater
+from core.advisories import check_advisories
 from config import DEFAULT_THEME
 
 parser = MDParser()
@@ -85,7 +86,7 @@ def autofix_markdown(content: str) -> dict:
 @eel.expose
 def check_for_updates() -> dict:
     try:
-        return {"success": True, **updater.check_updates()}
+        return {"success": True, **updater.check_updates(), "advisories": check_advisories()}
     except updater.UpdateError as e:
         return {"success": False, "error": str(e)}
 
