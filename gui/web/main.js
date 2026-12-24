@@ -371,6 +371,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       wrapSelection("_", "_");
       return;
     }
+    if (e.ctrlKey && e.key.toLowerCase() === "u") {
+      e.preventDefault();
+      wrapSelection("<u>", "</u>");
+      return;
+    }
 
     if (e.key === "Enter") {
       const value = editor.value;

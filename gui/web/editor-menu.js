@@ -9,11 +9,15 @@
 const FORMAT_ACTIONS = [
   { label: "B", title: "Negrita (Ctrl+B)", action: () => wrapSelection("**", "**") },
   { label: "I", title: "Cursiva (Ctrl+I)", action: () => wrapSelection("_", "_") },
+  { label: "U", title: "Subrayado (Ctrl+U)", action: () => wrapSelection("<u>", "</u>") },
+  { label: "ab", title: "Resaltado", action: () => wrapSelection("<mark>", "</mark>") },
   { label: "S", title: "Tachado", action: () => wrapSelection("~~", "~~") },
   { label: "{ }", title: "Código en línea", action: () => wrapSelection("`", "`") },
   { label: "H1", title: "Encabezado 1", action: () => insertLinePrefix("# ") },
   { label: "H2", title: "Encabezado 2", action: () => insertLinePrefix("## ") },
   { label: "H3", title: "Encabezado 3", action: () => insertLinePrefix("### ") },
+  { label: "H4", title: "Encabezado 4", action: () => insertLinePrefix("#### ") },
+  { label: "☑", title: "Lista de tareas", action: () => insertLinePrefix("- [ ] ") },
   { label: "•", title: "Lista", action: () => insertLinePrefix("- ") },
   { label: "1.", title: "Lista numerada", action: () => insertLinePrefix("1. ") },
   { label: "❝", title: "Cita", action: () => insertLinePrefix("> ") },
@@ -46,6 +50,61 @@ const ALGEBRA_ACTIONS = [
   { label: "▦2×2", title: "Matriz 2×2 (bloque monoespaciado)", action: () => insertTemplate("\n```\n[ a11  a12 ]\n[ a21  a22 ]\n```\n") },
   { label: "▦3×3", title: "Matriz 3×3 (bloque monoespaciado)", action: () => insertTemplate("\n```\n[ a11  a12  a13 ]\n[ a21  a22  a23 ]\n[ a31  a32  a33 ]\n```\n") },
 ];
+
+// Plantillas LaTeX: [etiqueta, descripción, texto que se inserta]
+const toActions = (templates) =>
+  templates.map(([label, title, text]) => ({ label, title, action: () => insertTemplate(text) }));
+
+const FORMULA_ACTIONS = toActions([
+  ["$x$", "Fórmula en línea", String.raw`$x$`],
+  ["$$", "Fórmula centrada", "\n$$\nx\n$$\n"],
+  ["a/b", "Fracción", String.raw`$\frac{a}{b}$`],
+  ["√", "Raíz", String.raw`$\sqrt[n]{x}$`],
+  ["xⁿᵢ", "Potencia y subíndice", String.raw`$x_{i}^{n}$`],
+  ["∑", "Sumatoria", String.raw`$\sum_{i=1}^{n} a_i$`],
+  ["∫", "Integral", String.raw`$\int_{a}^{b} f(x)\,dx$`],
+  ["lim", "Límite", String.raw`$\lim_{x \to 0} f(x)$`],
+  ["d/dx", "Derivada", String.raw`$\frac{d}{dx} f(x)$`],
+  ["∂", "Derivada parcial", String.raw`$\frac{\partial f}{\partial x}$`],
+  ["vec", "Vector", String.raw`$\vec{v}$`],
+  ["[ ]", "Matriz", "\n$$\n\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}\n$$\n"],
+  ["{ ⋮", "Sistema de ecuaciones", "\n$$\n\\begin{cases} x + y = 1 \\\\ x - y = 0 \\end{cases}\n$$\n"],
+]);
+
+const CHEMISTRY_ACTIONS = toActions([
+  ["H₂O", "Fórmula química", String.raw`$\ce{H2O}$`],
+  ["→", "Reacción", String.raw`$\ce{2H2 + O2 -> 2H2O}$`],
+  ["⇌", "Equilibrio", String.raw`$\ce{N2 + 3H2 <=> 2NH3}$`],
+  ["Δ→", "Reacción con condición", String.raw`$\ce{CaCO3 ->[\Delta] CaO + CO2 ^}$`],
+  ["Ion", "Ion con carga", String.raw`$\ce{SO4^2-}$`],
+  ["¹⁴C", "Isótopo", String.raw`$\ce{^{14}_{6}C}$`],
+  ["↓", "Precipitado", String.raw`$\ce{Ag+ + Cl- -> AgCl v}$`],
+  ["pH", "Cálculo de pH", String.raw`$\mathrm{pH} = -\log_{10}[\ce{H+}]$`],
+]);
+
+const CIRCUIT_ACTIONS = toActions([
+  ["Ohm", "Ley de Ohm", String.raw`$V = I \cdot R$`],
+  ["P", "Potencia eléctrica", String.raw`$P = V \cdot I = I^2 R$`],
+  ["LCK", "Ley de corrientes de Kirchhoff", String.raw`$\sum_{k=1}^{n} I_k = 0$`],
+  ["LVK", "Ley de voltajes de Kirchhoff", String.raw`$\sum_{k=1}^{n} V_k = 0$`],
+  ["R—R", "Resistencias en serie", String.raw`$R_{eq} = R_1 + R_2$`],
+  ["R∥R", "Resistencias en paralelo", String.raw`$R_{eq} = \frac{R_1 R_2}{R_1 + R_2}$`],
+  ["Z", "Impedancia RLC en serie", String.raw`$Z = R + j\left(\omega L - \frac{1}{\omega C}\right)$`],
+  ["∠", "Fasor", String.raw`$\mathbf{V} = V_m \angle \theta$`],
+  ["τ", "Constante de tiempo RC", String.raw`$\tau = R C$`],
+]);
+
+const NETWORK_ACTIONS = toActions([
+  ["CIDR", "Dirección con prefijo", "`192.168.1.0/24`"],
+  ["Hosts", "Hosts por subred", String.raw`$2^{32-n} - 2$`],
+  ["C", "Capacidad de Shannon", String.raw`$C = B \log_2(1 + \mathrm{SNR})$`],
+  ["Nyq", "Tasa de Nyquist", String.raw`$C = 2B \log_2 M$`],
+  ["dB", "Decibelios", String.raw`$\mathrm{dB} = 10 \log_{10}\frac{P_2}{P_1}$`],
+  ["λ", "Longitud de onda", String.raw`$\lambda = \frac{c}{f}$`],
+  ["t", "Retardo de transmisión", String.raw`$t = \frac{L}{R}$`],
+  ["▦IP", "Tabla de direccionamiento", "\n| Dispositivo | Interfaz | IP | Máscara | Gateway |\n| --- | --- | --- | --- | --- |\n| R1 | G0/0 | 192.168.1.1 | /24 | — |\n"],
+  ["OSI", "Tabla del modelo OSI", "\n| Capa | Nombre | PDU |\n| --- | --- | --- |\n| 7 | Aplicación | Datos |\n| 6 | Presentación | Datos |\n| 5 | Sesión | Datos |\n| 4 | Transporte | Segmento |\n| 3 | Red | Paquete |\n| 2 | Enlace | Trama |\n| 1 | Física | Bits |\n"],
+]);
 
 const SYMBOL_CATEGORIES = {
   "Lógica": [
@@ -82,9 +141,35 @@ const SYMBOL_CATEGORIES = {
     { s: "•", t: "Viñeta" }, { s: "★", t: "Estrella" }, { s: "✓", t: "Check" }, { s: "✗", t: "Cruz" },
     { s: "№", t: "Número" },
   ],
+  "Electricidad": [
+    { s: "Ω", t: "Ohmio" }, { s: "kΩ", t: "Kiloohmio" }, { s: "µF", t: "Microfaradio" },
+    { s: "nF", t: "Nanofaradio" }, { s: "pF", t: "Picofaradio" }, { s: "mH", t: "Milihenrio" },
+    { s: "µA", t: "Microamperio" }, { s: "mA", t: "Miliamperio" }, { s: "mV", t: "Milivoltio" },
+    { s: "⏚", t: "Tierra" }, { s: "⎓", t: "Corriente continua" }, { s: "∿", t: "Corriente alterna" },
+    { s: "∥", t: "En paralelo" }, { s: "∠", t: "Ángulo / fase" }, { s: "φ", t: "Fi" },
+    { s: "ω", t: "Frecuencia angular" }, { s: "τ", t: "Tau" }, { s: "η", t: "Rendimiento" },
+  ],
+  "Química": [
+    { s: "→", t: "Produce" }, { s: "⇌", t: "Equilibrio" }, { s: "↑", t: "Gas" }, { s: "↓", t: "Precipitado" },
+    { s: "Δ", t: "Calor" }, { s: "°C", t: "Grados Celsius" }, { s: "Å", t: "Ángstrom" }, { s: "·", t: "Hidrato" },
+    { s: "⁺", t: "Carga positiva" }, { s: "⁻", t: "Carga negativa" }, { s: "≡", t: "Triple enlace" }, { s: "⌬", t: "Anillo bencénico" },
+  ],
+  "Redes": [
+    { s: "⇄", t: "Ida y vuelta" }, { s: "⇆", t: "Intercambio" }, { s: "⟶", t: "Envío" }, { s: "⟵", t: "Recepción" },
+    { s: "⟷", t: "Enlace bidireccional" }, { s: "📶", t: "Señal" }, { s: "📡", t: "Antena" }, { s: "🖧", t: "Red" },
+    { s: "🖥", t: "Equipo" }, { s: "☁", t: "Nube" }, { s: "🔒", t: "Cifrado" }, { s: "λ", t: "Longitud de onda" },
+  ],
 };
 
-const MENU_TABS = ["Escritura", "Álgebra", "Símbolos"];
+const ACTION_TABS = {
+  "Escritura": FORMAT_ACTIONS,
+  "Álgebra": ALGEBRA_ACTIONS,
+  "Fórmulas": FORMULA_ACTIONS,
+  "Química": CHEMISTRY_ACTIONS,
+  "Circuitos": CIRCUIT_ACTIONS,
+  "Redes": NETWORK_ACTIONS,
+};
+const MENU_TABS = [...Object.keys(ACTION_TABS), "Símbolos"];
 
 function buildEditorMenu() {
   const toolbar = document.getElementById("editor-toolbar");
@@ -171,9 +256,8 @@ function buildEditorMenu() {
     tab.onclick = () => {
       tabsRow.querySelectorAll(".symbol-tab").forEach((t) => t.classList.remove("active"));
       tab.classList.add("active");
-      if (name === "Escritura") { hideSymbolSubTabs(); renderActionGrid(FORMAT_ACTIONS); }
-      else if (name === "Álgebra") { hideSymbolSubTabs(); renderActionGrid(ALGEBRA_ACTIONS); }
-      else if (name === "Símbolos") { showSymbolSubTabs(); }
+      if (name === "Símbolos") showSymbolSubTabs();
+      else { hideSymbolSubTabs(); renderActionGrid(ACTION_TABS[name]); }
     };
     tabsRow.appendChild(tab);
   });
