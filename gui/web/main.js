@@ -115,6 +115,24 @@ function highlightCodeBlocks() {
   }
 }
 
+// Dibuja con KaTeX las fórmulas que Python marcó como .math
+function renderMathBlocks() {
+  if (!window.katex) return;
+
+  document.querySelectorAll("#view-mode .math").forEach((node) => {
+    if (node.closest("pre, code")) return;
+    const source = node.textContent;
+    const size = source.startsWith("$") && !source.startsWith("$$") ? 1 : 2;
+
+    katex.render(source.slice(size, -size), node, {
+      displayMode: node.classList.contains("math-display"),
+      throwOnError: false, // una fórmula mal escrita se muestra en rojo
+      trust: false,        // sin enlaces ni HTML desde la fórmula
+      maxSize: 50,
+    });
+  });
+}
+
 // Determina si el tema actual es oscuro o claro, considerando la preferencia del sistema
 function isDarkEffective(theme) {
   if (theme === "dark") return true;
@@ -138,7 +156,8 @@ function applyFileData(data) {
   document.getElementById("view-mode").innerHTML = data.html_content;
   document.getElementById("editor-mode").value = data.raw_markdown;
 
-  highlightCodeBlocks(); // <-- nuevo
+  highlightCodeBlocks();
+  renderMathBlocks();
 
   setUIState("READ");
 }

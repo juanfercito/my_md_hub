@@ -62,3 +62,9 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
 - **Commit:** `fix: conservar intactas las fórmulas LaTeX`
 - **Detalle:** `core/mathspans.py` aparta las fórmulas antes de convertir el Markdown. Se muestran como código fuente hasta integrar KaTeX.
 - **Pruebas:** pruebas unitarias en Linux, incluida la de inyección de HTML. Sin revisión visual ni prueba en Windows.
+
+## 2026-12-23 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `feat: dibujar fórmulas y notación química con KaTeX`
+- **Detalle:** KaTeX 0.19.1 (release oficial, huella SHA-256 verificada) y mhchem en `gui/web/vendor/katex/`, sin conexión. Licencias y avisos incluidos.
+- **Pruebas:** captura en Chrome sin interfaz, en Linux, con fórmulas, química y tablas. No probado en Windows.

@@ -11,6 +11,15 @@ mantener la aplicación 100% funcional sin conexión a internet.
 - **Texto completo**: ver `gui/web/vendor/highlight/LICENSE`
 - **Proyecto original**: https://github.com/highlightjs/highlight.js
 
+## KaTeX (incluye la extensión mhchem)
+
+- **Uso**: dibujo de fórmulas matemáticas y químicas dentro del visor.
+- **Ubicación**: `gui/web/vendor/katex/` (versión 0.19.1)
+- **Licencia**: MIT (`vendor/katex/LICENSE`). La extensión mhchem deriva de código
+  de The MathJax Consortium y Martin Hensel bajo Apache 2.0
+  (`vendor/katex/contrib/LICENSE-mhchem`)
+- **Proyecto original**: https://github.com/KaTeX/KaTeX
+
 ## markdown2 (Python)
 
 - **Uso**: conversión de Markdown a HTML (`core/parser.py`).

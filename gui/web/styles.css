@@ -170,9 +170,8 @@ button:hover { filter: brightness(0.95); }
     font-family: monospace;
 }
 
-/* Fórmulas LaTeX (por ahora se muestra su código fuente) */
-.math { font-family: monospace; }
-.math-display { display: block; white-space: pre-wrap; text-align: center; }
+/* Fórmulas LaTeX (KaTeX) */
+.math-display { display: block; text-align: center; overflow-x: auto; }
 
 .markdown-body li:has(> input[type="checkbox"]),
 .markdown-body li:has(> p > input[type="checkbox"]) { list-style: none; }

@@ -14,6 +14,7 @@ con doble clic en cualquier `.md`.
 ## Características
 
 - Render de Markdown con estilo tipo GitHub (tablas, listas de tareas, citas, código con resaltado de sintaxis offline).
+- Fórmulas LaTeX y notación química (`\ce{}`) dibujadas con KaTeX, sin conexión.
 - Editor con barra de formato desplegable: escritura básica, notación algebraica (sub/superíndices, vectores, matrices), y una biblioteca de símbolos matemáticos, lógicos y griegos.
 - Linter ligero de formato Markdown, con sugerencias y autocorrección segura de problemas mecánicos (encabezados mal formados, bloques de código sin cerrar, espacios sobrantes).
 - Respaldo automático (`.bak`) y restauración con un clic antes de sobrescribir un archivo.
