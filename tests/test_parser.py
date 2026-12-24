@@ -75,5 +75,19 @@ class MathTest(unittest.TestCase):
         self.assertNotIn("mdmathzz", parse_md("## Sea $x$"))
 
 
+class CircuitTest(unittest.TestCase):
+    def test_block_reaches_the_browser_as_text(self):
+        html = parse_md("```circuito\nR 0,0 2,0 R_1 *x*\n```")
+        self.assertIn('<div class="circuit">R 0,0 2,0 R_1 *x*', html)
+
+    def test_block_cannot_inject_html(self):
+        html = parse_md("```circuito\n</div><img src=x onerror=alert(1)>\n```")
+        self.assertNotIn("<img", html)
+
+    def test_example_inside_a_longer_fence_stays_as_code(self):
+        html = parse_md("````\n```circuito\nR 0,0 1,0\n```\n````")
+        self.assertNotIn('class="circuit"', html)
+
+
 if __name__ == "__main__":
     unittest.main()

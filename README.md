@@ -14,6 +14,9 @@ con doble clic en cualquier `.md`.
 ## Características
 
 - Render de Markdown con estilo tipo GitHub (tablas, listas de tareas, citas, código con resaltado de sintaxis offline).
+- Esquemas eléctricos sencillos escritos como texto en un bloque ```` ```circuito ````:
+  cada línea es `TIPO x1,y1 x2,y2 etiqueta` (`R`, `C`, `L`, `V`, `I`, `D`, `SW`, `W`) o `GND x,y`.
+- Vista previa en vivo mientras editas.
 - Fórmulas LaTeX y notación química (`\ce{}`) dibujadas con KaTeX, sin conexión.
 - Editor con barra de formato desplegable: escritura básica, notación algebraica (sub/superíndices, vectores, matrices), y una biblioteca de símbolos matemáticos, lógicos y griegos.
 - Linter ligero de formato Markdown, con sugerencias y autocorrección segura de problemas mecánicos (encabezados mal formados, bloques de código sin cerrar, espacios sobrantes).

@@ -80,3 +80,9 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
 - **Commit:** `feat: vista previa en vivo al editar`
 - **Detalle:** editor y resultado lado a lado, con botón para ocultarla. Los enlaces de la vista previa no navegan, para no perder lo escrito.
 - **Pruebas:** captura en Linux con Chrome sin interfaz. Escritura en tiempo real y desplazamiento no probados a mano. No probado en Windows.
+
+## 2026-12-23 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `feat: dibujar esquemas eléctricos desde bloques circuito`
+- **Detalle:** `gui/web/circuit.js` convierte un bloque de texto en SVG (sin simulación ni dependencias nuevas). Plantilla en la pestaña Circuitos.
+- **Pruebas:** unitarias (Python y Node) y captura en Linux. No probado en Windows.

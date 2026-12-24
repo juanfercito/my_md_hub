@@ -83,6 +83,8 @@ const CHEMISTRY_ACTIONS = toActions([
 ]);
 
 const CIRCUIT_ACTIONS = toActions([
+  ["⎓ Esquema", "Dibujo de un circuito (edita las líneas)",
+    "\n```circuito\nV 0,0 0,2 12 V\nSW 0,0 2,0 S1\nR 2,0 4,0 R1 = 100 Ω\nC 4,0 4,2 C1 = 10 µF\nR 2,0 2,2 R2\nW 0,2 2,2\nW 2,2 4,2\nGND 2,2\n```\n"],
   ["Ohm", "Ley de Ohm", String.raw`$V = I \cdot R$`],
   ["P", "Potencia eléctrica", String.raw`$P = V \cdot I = I^2 R$`],
   ["LCK", "Ley de corrientes de Kirchhoff", String.raw`$\sum_{k=1}^{n} I_k = 0$`],

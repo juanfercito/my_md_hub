@@ -1,6 +1,6 @@
 """
-Aparta las fórmulas LaTeX antes de convertir el Markdown, para que el conversor
-no altere sus barras, guiones bajos ni asteriscos.
+Aparta las fórmulas LaTeX y los bloques de circuito antes de convertir el
+Markdown, para que el conversor no altere su contenido.
 """
 import re
 from html import escape
@@ -12,6 +12,9 @@ _TAG_OR_TOKEN_RE = re.compile(r"<[^<>]*>|" + _TOKEN_RE.pattern)
 
 _SCAN_RE = re.compile(
     r"""
+    # Bloques ```circuito: se dibujan en el navegador
+    ^```circuito[ \t]*\n (?P<circuit>(?s:.*?)) ^```[ \t]*$
+    |
     # Zonas que se dejan tal cual: código, etiquetas HTML y destinos de enlaces
     (?P<skip>
         ^[ \t]*(?P<fence>`{3,}|~{3,}) (?s:.*?) (?:^[ \t]*(?P=fence)[ \t]*$|\Z)
@@ -39,6 +42,9 @@ def protect_math(text: str) -> Tuple[str, Callable[[str], str]]:
     spans = []
 
     def stash(match):
+        if match.group("circuit") is not None:
+            spans.append(f'<div class="circuit">{escape(match.group("circuit"))}</div>')
+            return "\n" + _TOKEN.format(len(spans) - 1) + "\n"
         if match.group("skip"):
             return match.group(0)
         if match.group("dollar"):
