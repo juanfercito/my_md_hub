@@ -56,3 +56,9 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
 - **Commit:** `fix: mostrar cursiva con guion bajo y listas de tareas`
 - **Detalle:** se quita `code-friendly` y se usa el extra `task_list`. El filtro admite `input` solo como casilla deshabilitada.
 - **Pruebas:** pruebas unitarias en Linux. Sin revisión visual ni prueba en Windows.
+
+## 2026-12-23 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `fix: conservar intactas las fórmulas LaTeX`
+- **Detalle:** `core/mathspans.py` aparta las fórmulas antes de convertir el Markdown. Se muestran como código fuente hasta integrar KaTeX.
+- **Pruebas:** pruebas unitarias en Linux, incluida la de inyección de HTML. Sin revisión visual ni prueba en Windows.

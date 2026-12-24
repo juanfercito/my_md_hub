@@ -1,6 +1,8 @@
 import markdown2
 import nh3
 
+from core.mathspans import protect_math
+
 # El HTML de un .md no es de confianza: se filtra con lista blanca antes de
 # mostrarlo, porque la interfaz tiene acceso a funciones que leen y escriben
 # archivos.
@@ -50,7 +52,10 @@ class MDParser:
         """Convierte texto Markdown plano en HTML renderizable."""
         if not md_content:
             return ""
-        return sanitize_html(markdown2.markdown(md_content, extras=dict(self.extras)))
+        text, restore_math = protect_math(md_content)
+        html = markdown2.markdown(text, extras=dict(self.extras))
+        # El filtrado va siempre al final, también sobre las fórmulas repuestas
+        return sanitize_html(restore_math(html))
 
 default_parser = MDParser()
 

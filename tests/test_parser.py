@@ -54,5 +54,26 @@ class RenderTest(unittest.TestCase):
         self.assertIn("disabled", html)
 
 
+class MathTest(unittest.TestCase):
+    def test_formulas_arrive_intact(self):
+        for source in (r"$a_1 + b_2$", r"$$x^*+y^*$$", r"\( \{x\} \)", "\\[\n\\frac{a}{b} \\\\ c\n\\]"):
+            with self.subTest(source=source):
+                html = parse_md(source)
+                self.assertIn(source, html)
+                self.assertIn('class="math', html)
+
+    def test_prices_and_code_are_not_formulas(self):
+        for source in ("cuesta $5 y $10", "`$x_1$`", "```\n$x_1$\n```", r"\$x\$"):
+            with self.subTest(source=source):
+                self.assertNotIn('class="math', parse_md(source))
+
+    def test_formulas_cannot_inject_html(self):
+        html = parse_md('$<img src=x onerror=alert(1)>$ [a](u "$q$") <a title="$ z $">t</a>')
+        self.assertNotIn("<img", html)
+
+    def test_heading_with_formula_keeps_a_clean_id(self):
+        self.assertNotIn("mdmathzz", parse_md("## Sea $x$"))
+
+
 if __name__ == "__main__":
     unittest.main()
