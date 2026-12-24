@@ -38,7 +38,7 @@ de lectura obligatoria antes del primer cambio.
 | `config.py` | Constantes y variables de entorno |
 | `core/` | Lógica pura: `parser.py`, `file_handler.py`, `linter.py`, `security.py`, `updater.py` |
 | `gui/window.py` | Puente Eel entre Python y la interfaz; diálogos de archivo |
-| `gui/web/` | Interfaz: `index.html`, `main.js`, `editor-menu.js`, `circuit.js`, `diagrams.js`, `sandbox/`, `styles.css` |
+| `gui/web/` | Interfaz: `index.html`, `main.js`, `editor-menu.js`, `circuit.js`, `circuit-solve.js`, `diagrams.js`, `sandbox/`, `styles.css` |
 | `packaging/` | Instaladores para Linux y Windows |
 | `MyMDHub.spec` | Configuración de PyInstaller |
 

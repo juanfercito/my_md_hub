@@ -38,5 +38,73 @@ class CircuitDrawingTest(unittest.TestCase):
                 self.assertTrue(self.draw(source).startswith("ERROR Línea 2"))
 
 
+@unittest.skipUnless(shutil.which("node"), "requiere Node.js")
+class CircuitSolveTest(unittest.TestCase):
+    """Compara con resultados calculados a mano."""
+
+    def solve(self, source, invert=False):
+        files = [str(SCRIPT.with_name("circuit-solve.js")), str(SCRIPT)]
+        code = (
+            "const fs = require('fs'), vm = require('vm');"
+            "const ctx = vm.createContext({});"
+            f"for (const f of {json.dumps(files)}) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);"
+            "try { let p = ctx.parseCircuit(process.argv[1]);"
+            f" if ({json.dumps(invert)}) p = ctx.invertSources(p);"
+            " const a = ctx.analyzeCircuit(p, p.frequency);"
+            " process.stdout.write(JSON.stringify({ r: Object.fromEntries(a.results.map(x => [x.element.name,"
+            " {v: x.v.re, vi: x.v.im, i: x.i.re, p: x.s.re}])),"
+            " nodal: ctx.nodalEquations(a), lvk: ctx.loopEquations(a) })); }"
+            "catch (e) { process.stdout.write(JSON.stringify({ error: e.message })); }"
+        )
+        out = subprocess.run(["node", "-e", code, source], capture_output=True, text=True, encoding="utf-8", check=True)
+        return json.loads(out.stdout)
+
+    def assertBalanced(self, result):
+        self.assertAlmostEqual(sum(e["p"] for e in result["r"].values()), 0, places=6)
+
+    def test_voltage_divider(self):
+        out = self.solve("V 0,0 0,2 12 V\nR 0,0 2,0 1 kΩ\nR 2,0 2,2 2 kΩ\nW 0,2 2,2")
+        self.assertAlmostEqual(out["r"]["R2"]["v"], 8, places=6)
+        self.assertAlmostEqual(out["r"]["R1"]["i"], 0.004, places=9)
+        self.assertAlmostEqual(out["r"]["V1"]["p"], -0.048, places=8)
+        self.assertEqual(len(out["lvk"]), 1)
+        self.assertBalanced(out)
+
+    def test_supernode(self):
+        out = self.solve("I 0,4 0,0 I1 = 2 A\nR 0,0 0,4 R1 = 2 Ω\nV 0,0 2,0 V1 = 2 V\n"
+                         "R 2,0 2,4 R2 = 4 Ω\nW 0,4 2,4\nGND 0,4")
+        # Va/2 + Vb/4 = 2 con Va - Vb = 2  ->  Va = 10/3, Vb = 4/3
+        self.assertAlmostEqual(out["r"]["R1"]["v"], 10 / 3, places=6)
+        self.assertAlmostEqual(out["r"]["R2"]["v"], 4 / 3, places=6)
+        self.assertTrue(any("supernodo" in e["title"] for e in out["nodal"]))
+        self.assertBalanced(out)
+
+    def test_inverting_polarity_changes_signs_and_blocks_the_diode(self):
+        source = "V 0,0 0,2 5 V\nD 0,0 2,0 D1\nR 2,0 2,2 1 kΩ\nW 0,2 2,2"
+        direct, reverse = self.solve(source), self.solve(source, invert=True)
+        self.assertAlmostEqual(direct["r"]["R1"]["i"], 0.005, places=9)
+        self.assertAlmostEqual(reverse["r"]["R1"]["i"], 0, places=9)
+        self.assertAlmostEqual(reverse["r"]["D1"]["v"], -5, places=6)
+
+    def test_ac_resistor_capacitor(self):
+        # R = Xc: la tensión en C es 10/raíz(2) y atrasa 45 grados
+        out = self.solve("frecuencia 1000 Hz\nV 0,0 0,2 10 V\nR 0,0 2,0 1 kΩ\n"
+                         "C 2,0 2,2 159.15494309 nF\nW 0,2 2,2")
+        self.assertAlmostEqual(out["r"]["C1"]["v"], 5, places=5)
+        self.assertAlmostEqual(out["r"]["C1"]["vi"], -5, places=5)
+        self.assertBalanced(out)
+
+    def test_dc_inductor_and_open_switch(self):
+        out = self.solve("V 0,0 0,2 10 V\nL 0,0 2,0 1 mH\nR 2,0 2,2 5 Ω\nSW 2,0 4,0 S1\n"
+                         "R 4,0 4,2 5 Ω\nW 0,2 2,2\nW 2,2 4,2")
+        self.assertAlmostEqual(out["r"]["L1"]["i"], 2, places=6)
+        self.assertAlmostEqual(out["r"]["R2"]["i"], 0, places=6)
+
+    def test_impossible_or_incomplete_circuits_explain_why(self):
+        for source in ("V 0,0 0,2 5 V\nW 0,0 0,2", "V 0,0 0,2 5 V\nR 0,0 0,2 R1"):
+            with self.subTest(source=source):
+                self.assertIn("error", self.solve(source))
+
+
 if __name__ == "__main__":
     unittest.main()

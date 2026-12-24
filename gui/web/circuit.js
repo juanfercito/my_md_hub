@@ -1,8 +1,9 @@
 // ============================================================
 // circuit.js — Dibuja esquemas eléctricos sencillos a partir de texto.
-// Es solo para documentar: no simula ni calcula nada.
+// Dibuja y, si el bloque lo pide, calcula (ver circuit-solve.js). No simula.
 //
 // Cada línea es:  TIPO x1,y1 x2,y2 etiqueta      (tierra:  GND x,y)
+// Directivas opcionales:  metodo nodal | metodo lvk | frecuencia 60 Hz
 // Tipos: R resistencia, C condensador, L bobina, V fuente de voltaje,
 //        I fuente de corriente, D diodo, SW interruptor, W cable.
 // ============================================================
@@ -27,6 +28,19 @@ function parseCircuit(source) {
   source.split("\n").forEach((raw, index) => {
     const line = raw.trim();
     if (!line || line.startsWith("#")) return;
+
+    const method = line.match(/^(?:m[eé]todo\s+(.+)|calcular)$/i);
+    if (method) {
+      const wanted = (method[1] || "nodal").toLowerCase();
+      parts.method = { nodal: "nodal", lck: "nodal", supernodos: "nodal", lvk: "lvk" }[wanted];
+      if (!parts.method) throw new Error(`Línea ${index + 1}: método «${wanted}» no disponible (usa nodal o lvk)`);
+      return;
+    }
+    const frequency = line.match(/^frecuencia\s+(\d+(?:[.,]\d+)?)\s*(k|M|G)?\s*(?:Hz)?$/i);
+    if (frequency) {
+      parts.frequency = parseFloat(frequency[1].replace(",", ".")) * ({ k: 1e3, K: 1e3, M: 1e6, G: 1e9 }[frequency[2]] || 1);
+      return;
+    }
 
     const fail = (why) => { throw new Error(`Línea ${index + 1}: ${why}`); };
     const [first, ...rest] = line.split(/\s+/);
@@ -91,8 +105,17 @@ function drawPart({ type, points, label }) {
   return svg;
 }
 
+// Cambia el sentido de todas las fuentes (en AC equivale a desfasar 180°)
+function invertSources(parts) {
+  const flipped = parts.map((p) => ("VI".includes(p.type) ? { ...p, points: [p.points[1], p.points[0]] } : p));
+  return Object.assign(flipped, { method: parts.method, frequency: parts.frequency });
+}
+
 function circuitToSvg(source) {
-  const parts = parseCircuit(source);
+  return drawCircuit(parseCircuit(source));
+}
+
+function drawCircuit(parts, nodeLabels = new Map()) {
   const points = parts.flatMap((p) => p.points);
 
   // Punto de unión donde se juntan tres o más extremos
@@ -112,17 +135,112 @@ function circuitToSvg(source) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${left} ${top} ${width} ${height}" width="${width}" ` +
     `fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` +
-    parts.map(drawPart).join("") + dots.join("") + "</svg>";
+    parts.map(drawPart).join("") + dots.join("") +
+    [...nodeLabels].map(([name, [x, y]]) => `<text class="node-label" x="${x - 6}" y="${y - 7}" text-anchor="end">${escapeSvg(name)}</text>`).join("") +
+    "</svg>";
+}
+
+// ---- Presentación en la página ----
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function formula(tex) {
+  const node = element("div", tex, "circuit-formula");
+  if (window.katex) katex.render(tex, node, { throwOnError: false, displayMode: true, trust: false });
+  return node;
+}
+
+function resultsTable(analysis) {
+  const { omega, results } = analysis;
+  const table = element("table");
+  const headers = ["Elemento", "Tensión", "Corriente", omega ? "P / Q" : "Potencia", "Efecto"];
+  table.appendChild(element("tr")).append(...headers.map((h) => element("th", h)));
+  results.forEach((r) => {
+    const power = omega
+      ? `${formatNumber(r.s.re, "W")} / ${formatNumber(r.s.im, "var")}`
+      : formatNumber(r.s.re, "W");
+    const cells = [r.element.name, formatPhasor(r.v, "V", omega), formatPhasor(r.i, "A", omega), power,
+      describeEffect(r, analysis)];
+    table.appendChild(element("tr")).append(...cells.map((c) => element("td", c)));
+  });
+  return table;
+}
+
+function analysisReport(analysis, method) {
+  const { omega, frequency, voltages, results } = analysis;
+  const report = element("div", undefined, "circuit-report");
+  const regime = omega ? `AC senoidal, f = ${formatNumber(frequency, "Hz")} (valores eficaces)` : "DC, régimen permanente";
+
+  report.appendChild(element("h4", method === "lvk"
+    ? "Método: ley de voltajes de Kirchhoff (LVK)"
+    : "Método: análisis nodal (LCK)"));
+  report.appendChild(element("p", `Régimen: ${regime}.`));
+  report.appendChild(formula(method === "lvk" ? String.raw`\sum_{\text{lazo}} V_k = 0` : String.raw`\sum_{\text{nodo}} I_k = 0`));
+  if (omega) report.appendChild(formula(String.raw`\omega = 2\pi f, \quad Z_R = R, \quad Z_L = j\omega L, \quad Z_C = \frac{1}{j\omega C}`));
+
+  const equations = method === "lvk" ? loopEquations(analysis) : nodalEquations(analysis);
+  equations.forEach(({ title, tex, values }) => {
+    report.appendChild(element("p", `${title}:`, "circuit-step"));
+    report.appendChild(formula(tex));
+    if (values) report.appendChild(element("p", values, "circuit-values"));
+  });
+
+  if (method !== "lvk") {
+    report.appendChild(element("p", `Tensiones de nodo: ${voltages.map(([n, v]) => `${n} = ${formatPhasor(v, "V", omega)}`).join(" · ")}`));
+  }
+  report.appendChild(resultsTable(analysis));
+
+  const total = results.reduce((sum, r) => sum + r.s.re, 0);
+  report.appendChild(element("p", `Balance de potencia: ΣP = ${formatNumber(Math.abs(total) < 1e-6 ? 0 : total, "W")}. ` +
+    "Potencia positiva: el elemento absorbe; negativa: entrega.", "circuit-note"));
+  return report;
+}
+
+function showCircuit(node, parts, inverted) {
+  const shown = inverted ? invertSources(parts) : parts;
+  const children = [];
+  let labels;
+  let report;
+
+  if (shown.method) {
+    try {
+      const analysis = analyzeCircuit(shown, shown.frequency);
+      labels = analysis.labels;
+      report = analysisReport(analysis, shown.method);
+    } catch (e) {
+      report = element("p", e.message, "circuit-error");
+    }
+  }
+
+  const drawing = element("div");
+  drawing.innerHTML = drawCircuit(shown, labels); // las etiquetas van escapadas
+  children.push(drawing);
+
+  if (shown.some((p) => "VI".includes(p.type))) {
+    const button = element("button", inverted ? "⇄ Restaurar polaridad" : "⇄ Invertir polaridad");
+    button.type = "button";
+    button.addEventListener("click", () => showCircuit(node, parts, !inverted));
+    children.push(button);
+    if (inverted) children.push(element("span", " Polaridad invertida (solo en pantalla; el documento no cambia).", "circuit-note"));
+  }
+  if (report) children.push(report);
+  node.replaceChildren(...children);
 }
 
 // Sustituye cada bloque marcado por su dibujo, o explica el error
 function renderCircuits(root) {
   root.querySelectorAll(".circuit").forEach((node) => {
+    const source = node.textContent;
     try {
-      node.innerHTML = circuitToSvg(node.textContent);
+      showCircuit(node, parseCircuit(source), false);
     } catch (e) {
       node.classList.add("circuit-error");
-      node.textContent = `${e.message}\n\n${node.textContent.trim()}`;
+      node.textContent = `${e.message}\n\n${source.trim()}`;
     }
   });
 }

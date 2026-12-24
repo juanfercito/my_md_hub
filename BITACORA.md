@@ -98,3 +98,9 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
 - **Commit:** `feat: avisar de alertas de seguridad y verificar librerías incluidas`
 - **Detalle:** "Buscar actualizaciones" consulta los avisos de GitHub (envía solo nombres y versiones). No actualiza nada automáticamente. `vendor/manifest.json` fija versiones y huellas.
 - **Pruebas:** unitarias y una consulta real desde Linux. El aviso en pantalla no se probó.
+
+## 2026-12-23 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `feat: calcular circuitos y mostrar el método empleado`
+- **Detalle:** `gui/web/circuit-solve.js` (análisis nodal modificado, DC y AC con fasores, diodo ideal), ecuaciones LCK con supernodos o LVK por lazos, tabla de efectos y botón de inversión de polaridad. Pendiente: mallas y supermallas.
+- **Pruebas:** unitarias contra resultados calculados a mano y capturas en Linux, con el botón de polaridad accionado. No probado en Windows.

@@ -83,8 +83,10 @@ const CHEMISTRY_ACTIONS = toActions([
 ]);
 
 const CIRCUIT_ACTIONS = toActions([
+  ["AC RC", "Circuito senoidal con cálculo",
+    "\n```circuito\nmetodo nodal\nfrecuencia 60 Hz\nV 0,0 0,2 V1 = 120 V ∠ 0°\nR 0,0 2,0 R1 = 1 kΩ\nC 2,0 2,2 C1 = 2.2 µF\nW 0,2 2,2\nGND 0,2\n```\n"],
   ["⎓ Esquema", "Dibujo de un circuito (edita las líneas)",
-    "\n```circuito\nV 0,0 0,2 12 V\nSW 0,0 2,0 S1\nR 2,0 4,0 R1 = 100 Ω\nC 4,0 4,2 C1 = 10 µF\nR 2,0 2,2 R2\nW 0,2 2,2\nW 2,2 4,2\nGND 2,2\n```\n"],
+    "\n```circuito\nmetodo nodal\nV 0,0 0,2 V1 = 12 V\nSW 0,0 2,0 S1 cerrado\nR 2,0 4,0 R1 = 100 Ω\nC 4,0 4,2 C1 = 10 µF\nR 2,0 2,2 R2 = 220 Ω\nW 0,2 2,2\nW 2,2 4,2\nGND 2,2\n```\n"],
   ["Ohm", "Ley de Ohm", String.raw`$V = I \cdot R$`],
   ["P", "Potencia eléctrica", String.raw`$P = V \cdot I = I^2 R$`],
   ["LCK", "Ley de corrientes de Kirchhoff", String.raw`$\sum_{k=1}^{n} I_k = 0$`],
