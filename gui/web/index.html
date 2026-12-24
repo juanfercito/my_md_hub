@@ -25,6 +25,7 @@
       <button id="btn-edit" onclick="enableEditMode()">✏️ Editar</button>
       <button id="btn-update" onclick="checkUpdates()">🔄 Buscar actualizaciones</button>
 
+      <button id="btn-preview" class="btn-lint hidden" onclick="togglePreview()">👁 Vista previa</button>
       <button id="btn-lint" class="btn-lint hidden" onclick="checkFormatting()">🔍 Revisar formato</button>
       <button id="btn-autofix" class="btn-lint hidden" onclick="autofixFormatting()">✨ Autocorregir</button>
       <button id="btn-save" class="btn-primary hidden" onclick="saveCurrentFile()">💾 Guardar</button>
@@ -46,6 +47,8 @@
     <div id="editor-toolbar" class="editor-toolbar hidden"></div>
 
     <textarea id="editor-mode" class="code-editor hidden" placeholder="Escribe tu Markdown aquí..."></textarea>
+
+    <div id="preview-pane" class="markdown-body preview-pane hidden"></div>
 
     <div id="lint-panel" class="lint-panel hidden"></div>
   </main>

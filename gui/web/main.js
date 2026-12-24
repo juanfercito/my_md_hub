@@ -4,7 +4,7 @@ let originalContent = "";
 function setUIState(mode) {
   const ids = [
     "btn-open", "btn-new", "btn-edit", "btn-save", "btn-restore", "btn-cancel",
-    "btn-lint", "btn-autofix", "btn-update", "view-mode", "editor-mode", "editor-toolbar",
+    "btn-lint", "btn-autofix", "btn-preview", "btn-update", "view-mode", "editor-mode", "editor-toolbar",
     "lint-panel", "file-status-badge"
   ];
 
@@ -37,6 +37,7 @@ function setUIState(mode) {
     toggle("btn-cancel", "add");
     toggle("btn-lint", "add");
     toggle("btn-autofix", "add");
+    toggle("btn-preview", "add");
 
     if (el["file-status-badge"]) {
       el["file-status-badge"].textContent = "Lectura";
@@ -57,12 +58,15 @@ function setUIState(mode) {
     toggle("btn-cancel", "remove");
     toggle("btn-lint", "remove");
     toggle("btn-autofix", "remove");
+    toggle("btn-preview", "remove");
 
     if (el["file-status-badge"]) {
       el["file-status-badge"].textContent = "Edición";
       el["file-status-badge"].className = "badge badge-edit";
     }
   }
+
+  refreshPreviewLayout(mode === "EDIT");
 }
 
 // Obtiene el elemento del editor de texto
@@ -107,19 +111,19 @@ function insertTemplate(template) {
 }
 
 // ---- Resaltado de sintaxis en el HTML renderizado ----
-function highlightCodeBlocks() {
+function highlightCodeBlocks(root) {
   if (window.hljs) {
-    document.querySelectorAll("#view-mode pre code").forEach((block) => {
+    root.querySelectorAll("pre code").forEach((block) => {
       hljs.highlightElement(block);
     });
   }
 }
 
 // Dibuja con KaTeX las fórmulas que Python marcó como .math
-function renderMathBlocks() {
+function renderMathBlocks(root) {
   if (!window.katex) return;
 
-  document.querySelectorAll("#view-mode .math").forEach((node) => {
+  root.querySelectorAll(".math").forEach((node) => {
     if (node.closest("pre, code")) return;
     const source = node.textContent;
     const size = source.startsWith("$") && !source.startsWith("$$") ? 1 : 2;
@@ -131,6 +135,64 @@ function renderMathBlocks() {
       maxSize: 50,
     });
   });
+}
+
+// Completa en el navegador lo que Python dejó marcado
+function decorate(root) {
+  highlightCodeBlocks(root);
+  renderMathBlocks(root);
+}
+
+// ---- Vista previa en vivo mientras se edita ----
+let previewEnabled = true;
+let previewSource = null; // último texto dibujado
+let previewBusy = false;
+let previewTimer = null;
+
+function refreshPreviewLayout(editing) {
+  const visible = editing && previewEnabled;
+  document.getElementById("preview-pane").classList.toggle("hidden", !visible);
+  document.querySelector(".content-container").classList.toggle("previewing", visible);
+
+  // Se compara el texto cada cierto tiempo: así también se detectan los cambios
+  // hechos por los botones, que no disparan el evento "input"
+  clearInterval(previewTimer);
+  if (visible) {
+    previewSource = null;
+    updatePreview();
+    previewTimer = setInterval(updatePreview, 400);
+  }
+}
+
+async function updatePreview() {
+  const source = getEditor().value;
+  if (previewBusy || source === previewSource) return;
+
+  previewBusy = true;
+  try {
+    const html = await eel.render_markdown_live(source)();
+    const pane = document.getElementById("preview-pane");
+    pane.innerHTML = html;
+    decorate(pane);
+    previewSource = source;
+    syncPreviewScroll();
+  } finally {
+    previewBusy = false;
+  }
+}
+
+function syncPreviewScroll() {
+  const editor = getEditor();
+  const pane = document.getElementById("preview-pane");
+  const range = editor.scrollHeight - editor.clientHeight;
+  if (range > 0) {
+    pane.scrollTop = (editor.scrollTop / range) * (pane.scrollHeight - pane.clientHeight);
+  }
+}
+
+function togglePreview() {
+  previewEnabled = !previewEnabled;
+  refreshPreviewLayout(true);
 }
 
 // Determina si el tema actual es oscuro o claro, considerando la preferencia del sistema
@@ -156,8 +218,7 @@ function applyFileData(data) {
   document.getElementById("view-mode").innerHTML = data.html_content;
   document.getElementById("editor-mode").value = data.raw_markdown;
 
-  highlightCodeBlocks();
-  renderMathBlocks();
+  decorate(document.getElementById("view-mode"));
 
   setUIState("READ");
 }
@@ -359,6 +420,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (file) loadFile(decodeURIComponent(file));
 
   const editor = document.getElementById("editor-mode");
+
+  editor.addEventListener("scroll", syncPreviewScroll);
+
+  // Un enlace de la vista previa no debe sacarte de la app y perder lo escrito
+  document.getElementById("preview-pane").addEventListener("click", (e) => {
+    const link = e.target.closest("a");
+    if (link && !link.getAttribute("href")?.startsWith("#")) e.preventDefault();
+  });
 
   editor.addEventListener("keydown", (e) => {
     if (e.ctrlKey && e.key.toLowerCase() === "b") {

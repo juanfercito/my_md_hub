@@ -74,3 +74,9 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
 - **Commit:** `feat: ampliar el menú de escritura para redacciones académicas`
 - **Detalle:** subrayado (Ctrl+U), resaltado, H4, lista de tareas; pestañas de fórmulas, química, circuitos y redes; símbolos de electricidad, química y redes.
 - **Pruebas:** 36 fórmulas de las plantillas dibujadas sin errores y captura del menú en Linux. Botones no pulsados a mano. No probado en Windows.
+
+## 2026-12-23 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `feat: vista previa en vivo al editar`
+- **Detalle:** editor y resultado lado a lado, con botón para ocultarla. Los enlaces de la vista previa no navegan, para no perder lo escrito.
+- **Pruebas:** captura en Linux con Chrome sin interfaz. Escritura en tiempo real y desplazamiento no probados a mano. No probado en Windows.
