@@ -24,9 +24,12 @@ python3 -m venv --clear "$VENV_DIR"
 "$VENV_DIR/bin/pip" install -r "$APP_DIR/requirements.txt"
 
 mkdir -p ~/.local/share/applications
+# Se sustituye el archivo completo (mv) para que el escritorio note el cambio
+LAUNCHER=~/.local/share/applications/mymdhub.desktop
 sed -e "s|@VENV@|$VENV_DIR|g" -e "s|@APP@|$APP_DIR|g" \
-    "$APP_DIR/packaging/linux/mymdhub.desktop" > ~/.local/share/applications/mymdhub.desktop
-chmod +x ~/.local/share/applications/mymdhub.desktop
+    "$APP_DIR/packaging/linux/mymdhub.desktop" > "$LAUNCHER.tmp"
+chmod +x "$LAUNCHER.tmp"
+mv "$LAUNCHER.tmp" "$LAUNCHER"
 
 mkdir -p ~/.local/share/mime/packages
 cp "$APP_DIR/packaging/linux/text-markdown.xml" ~/.local/share/mime/packages/

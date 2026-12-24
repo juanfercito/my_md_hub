@@ -42,3 +42,11 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
   repositorio en la carpeta del usuario y crean su `venv`.
 - **Pruebas:** `tests/test_updater.py` con repositorios temporales en Linux.
   El instalador de Windows no se ha ejecutado.
+
+## 2026-12-23 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `fix: que el escritorio recargue el lanzador al reinstalar en Linux`
+- **Detalle:** tras reinstalar, GNOME siguió usando la ruta antigua
+  `/opt/mymdhub`. El instalador ahora reemplaza el lanzador con `mv`.
+- **Pruebas:** sintaxis del script en Linux. Pendiente que el administrador
+  confirme que el icono abre la app.
