@@ -37,5 +37,22 @@ class SanitizeTest(unittest.TestCase):
         self.assertIn('id="md-fn-1"', html)
 
 
+class RenderTest(unittest.TestCase):
+    def test_underscore_emphasis(self):
+        self.assertIn("<em>cursiva</em>", parse_md("_cursiva_"))
+        self.assertNotIn("<em>", parse_md("mi_variable_larga"))
+
+    def test_task_lists(self):
+        html = parse_md("- [x] hecho\n- [ ] pendiente")
+        self.assertEqual(html.count('type="checkbox"'), 2)
+        self.assertEqual(html.count("checked"), 1)
+
+    def test_inputs_from_documents_are_disabled_checkboxes(self):
+        html = parse_md('<input type="password" name="x" onfocus="alert(1)">')
+        self.assertNotIn("password", html)
+        self.assertNotIn("onfocus", html)
+        self.assertIn("disabled", html)
+
+
 if __name__ == "__main__":
     unittest.main()

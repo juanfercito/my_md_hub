@@ -170,6 +170,9 @@ button:hover { filter: brightness(0.95); }
     font-family: monospace;
 }
 
+.markdown-body li:has(> input[type="checkbox"]),
+.markdown-body li:has(> p > input[type="checkbox"]) { list-style: none; }
+
 .markdown-body pre {
     background-color: var(--header-bg);
     padding: 15px;

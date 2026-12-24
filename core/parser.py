@@ -8,6 +8,10 @@ _ID_PREFIX = "md-"
 
 _ALLOWED_ATTRIBUTES = {tag: set(attrs) for tag, attrs in nh3.ALLOWED_ATTRIBUTES.items()}
 _ALLOWED_ATTRIBUTES["*"] = {"id", "class", "title", "align"}
+_ALLOWED_ATTRIBUTES["input"] = {"checked"}
+_ALLOWED_TAGS = set(nh3.ALLOWED_TAGS) | {"input"}
+# Cualquier <input> queda como casilla deshabilitada (listas de tareas)
+_FORCED_ATTRIBUTES = {"input": {"type": "checkbox", "disabled": ""}}
 
 
 def _isolate_ids(tag: str, attr: str, value: str) -> str:
@@ -20,27 +24,33 @@ def _isolate_ids(tag: str, attr: str, value: str) -> str:
 
 
 def sanitize_html(html: str) -> str:
-    return nh3.clean(html, attributes=_ALLOWED_ATTRIBUTES, attribute_filter=_isolate_ids)
+    return nh3.clean(
+        html,
+        tags=_ALLOWED_TAGS,
+        attributes=_ALLOWED_ATTRIBUTES,
+        attribute_filter=_isolate_ids,
+        set_tag_attribute_values=_FORCED_ATTRIBUTES,
+    )
 
 class MDParser:
     def __init__(self):
-        self.extras = [
-            "fenced-code-blocks",
-            "tables",
-            "strike",
-            "task_lists",
-            "code-friendly",
-            "header-ids",
-            "cuddled-lists",   # permite listas pegadas al párrafo anterior sin línea en blanco
-            "footnotes",       # soporte de notas al pie [^1]
-            "markdown-in-html" # permite mezclar HTML crudo con markdown dentro de bloques
-        ]
+        self.extras = {
+            "fenced-code-blocks": None,
+            "tables": None,
+            "strike": None,
+            "task_list": None,
+            "middle-word-em": False,  # mi_variable_larga no se vuelve cursiva
+            "header-ids": None,
+            "cuddled-lists": None,     # listas pegadas al párrafo anterior sin línea en blanco
+            "footnotes": None,         # notas al pie [^1]
+            "markdown-in-html": None,  # HTML crudo mezclado con markdown dentro de bloques
+        }
 
     def parse_to_html(self, md_content: str) -> str:
         """Convierte texto Markdown plano en HTML renderizable."""
         if not md_content:
             return ""
-        return sanitize_html(markdown2.markdown(md_content, extras=self.extras))
+        return sanitize_html(markdown2.markdown(md_content, extras=dict(self.extras)))
 
 default_parser = MDParser()
 

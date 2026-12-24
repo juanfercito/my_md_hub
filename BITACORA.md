@@ -50,3 +50,9 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
   `/opt/mymdhub`. El instalador ahora reemplaza el lanzador con `mv`.
 - **Pruebas:** sintaxis del script en Linux. Pendiente que el administrador
   confirme que el icono abre la app.
+
+## 2026-12-23 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `fix: mostrar cursiva con guion bajo y listas de tareas`
+- **Detalle:** se quita `code-friendly` y se usa el extra `task_list`. El filtro admite `input` solo como casilla deshabilitada.
+- **Pruebas:** pruebas unitarias en Linux. Sin revisión visual ni prueba en Windows.
