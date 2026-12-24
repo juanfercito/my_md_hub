@@ -20,6 +20,13 @@ mantener la aplicación 100% funcional sin conexión a internet.
   (`vendor/katex/contrib/LICENSE-mhchem`)
 - **Proyecto original**: https://github.com/KaTeX/KaTeX
 
+## Mermaid
+
+- **Uso**: diagramas de redes, secuencias y flujo, dentro de un marco aislado.
+- **Ubicación**: `gui/web/vendor/mermaid/` (versión 11.17.2)
+- **Licencia**: MIT (`vendor/mermaid/LICENSE`)
+- **Proyecto original**: https://github.com/mermaid-js/mermaid
+
 ## markdown2 (Python)
 
 - **Uso**: conversión de Markdown a HTML (`core/parser.py`).

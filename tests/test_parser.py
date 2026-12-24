@@ -88,6 +88,11 @@ class CircuitTest(unittest.TestCase):
         html = parse_md("````\n```circuito\nR 0,0 1,0\n```\n````")
         self.assertNotIn('class="circuit"', html)
 
+    def test_mermaid_block_reaches_the_browser_as_text(self):
+        html = parse_md("```mermaid\nflowchart LR\n  A --> B_1\n```")
+        self.assertIn('<div class="diagram">flowchart LR', html)
+        self.assertIn("A --&gt; B_1", html)
+
 
 if __name__ == "__main__":
     unittest.main()

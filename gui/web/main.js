@@ -142,6 +142,7 @@ function decorate(root) {
   highlightCodeBlocks(root);
   renderMathBlocks(root);
   renderCircuits(root);
+  renderDiagrams(root);
 }
 
 // ---- Vista previa en vivo mientras se edita ----

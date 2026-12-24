@@ -141,7 +141,9 @@ bottle.default_app().add_hook("before_request", _reject_foreign_requests)
 
 def launch_gui(file_path_to_open: str = None):
     web_dir = resource_path("gui/web")
-    eel.init(web_dir)
+    # Python no llama a funciones de JavaScript: se omite el análisis de los .js,
+    # que con las librerías incluidas retrasaba el arranque unos 2 segundos
+    eel.init(web_dir, allowed_extensions=[])
 
     start_page = "index.html"
     if file_path_to_open:

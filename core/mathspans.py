@@ -12,8 +12,8 @@ _TAG_OR_TOKEN_RE = re.compile(r"<[^<>]*>|" + _TOKEN_RE.pattern)
 
 _SCAN_RE = re.compile(
     r"""
-    # Bloques ```circuito: se dibujan en el navegador
-    ^```circuito[ \t]*\n (?P<circuit>(?s:.*?)) ^```[ \t]*$
+    # Bloques ```circuito y ```mermaid: se dibujan en el navegador
+    ^```(?P<drawing>circuito|mermaid)[ \t]*\n (?P<body>(?s:.*?)) ^```[ \t]*$
     |
     # Zonas que se dejan tal cual: código, etiquetas HTML y destinos de enlaces
     (?P<skip>
@@ -42,8 +42,9 @@ def protect_math(text: str) -> Tuple[str, Callable[[str], str]]:
     spans = []
 
     def stash(match):
-        if match.group("circuit") is not None:
-            spans.append(f'<div class="circuit">{escape(match.group("circuit"))}</div>')
+        if match.group("drawing"):
+            kind = "circuit" if match.group("drawing") == "circuito" else "diagram"
+            spans.append(f'<div class="{kind}">{escape(match.group("body"))}</div>')
             return "\n" + _TOKEN.format(len(spans) - 1) + "\n"
         if match.group("skip"):
             return match.group(0)

@@ -97,6 +97,10 @@ const CIRCUIT_ACTIONS = toActions([
 ]);
 
 const NETWORK_ACTIONS = toActions([
+  ["Topología", "Diagrama de red (Mermaid)",
+    "\n```mermaid\nflowchart LR\n  I((Internet)) --- R1[Router R1]\n  R1 --- S1[Switch S1]\n  S1 --- PC1[PC 1]\n  S1 --- PC2[PC 2]\n```\n"],
+  ["Secuencia", "Intercambio de mensajes (Mermaid)",
+    "\n```mermaid\nsequenceDiagram\n  Cliente->>Servidor: SYN\n  Servidor-->>Cliente: SYN-ACK\n  Cliente->>Servidor: ACK\n```\n"],
   ["CIDR", "Dirección con prefijo", "`192.168.1.0/24`"],
   ["Hosts", "Hosts por subred", String.raw`$2^{32-n} - 2$`],
   ["C", "Capacidad de Shannon", String.raw`$C = B \log_2(1 + \mathrm{SNR})$`],

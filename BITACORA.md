@@ -86,3 +86,9 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
 - **Commit:** `feat: dibujar esquemas eléctricos desde bloques circuito`
 - **Detalle:** `gui/web/circuit.js` convierte un bloque de texto en SVG (sin simulación ni dependencias nuevas). Plantilla en la pestaña Circuitos.
 - **Pruebas:** unitarias (Python y Node) y captura en Linux. No probado en Windows.
+
+## 2026-12-23 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `feat: diagramas Mermaid en un marco aislado`
+- **Detalle:** Mermaid 11.17.2 (huella verificada con jsDelivr) en un iframe sin acceso a la app ni a la red; el SVG se muestra como imagen. Se omite el análisis de `.js` de Eel, que retrasaba el arranque unos 2 s.
+- **Pruebas:** captura en Linux y sondeo del aislamiento (lectura de la app, eel, red, websocket, ventanas y navegación bloqueados). No probado en Windows.

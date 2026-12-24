@@ -191,6 +191,12 @@ button:hover { filter: brightness(0.95); }
 .circuit text { fill: currentColor; stroke: none; font-size: 14px; }
 .circuit-error { color: var(--danger-color); white-space: pre-wrap; font-family: monospace; }
 
+/* Diagramas Mermaid (diagrams.js) */
+.diagram { margin-bottom: 16px; overflow-x: auto; }
+.diagram img { max-width: 100%; }
+/* El marco aislado queda fuera de la vista, pero con tamaño para poder medir */
+.diagram-frame { position: absolute; left: -10000px; top: 0; width: 1200px; height: 800px; border: 0; visibility: hidden; }
+
 /* Fórmulas LaTeX (KaTeX) */
 .math-display { display: block; text-align: center; overflow-x: auto; }
 
