@@ -51,7 +51,12 @@ Requiere [Git](https://git-scm.com/download/win) y Python. Dentro de la carpeta 
 packaging\windows\install_windows.bat
 ```
 
-Después de instalar, haz clic derecho en cualquier `.md` → **Abrir con** → **My MD Hub**.
+Para abrir los `.md` con doble clic: clic derecho → **Abrir con** → **Elegir otra
+aplicación** → **My MD Hub** → **Siempre** (Windows exige elegirlo a mano).
+
+No hace falta activar ningún `venv`: el instalador crea el suyo en
+`%LOCALAPPDATA%\MyMDHub`. Para quitar la instalación (sin tocar la carpeta del
+proyecto ni tus documentos): `packaging\windows\uninstall_windows.bat`.
 
 ## Actualizaciones
 

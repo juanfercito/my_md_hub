@@ -422,7 +422,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const params = new URLSearchParams(window.location.search);
   const file = params.get("file");
-  if (file) loadFile(decodeURIComponent(file));
+  if (file) loadFile(file);
 
   const editor = document.getElementById("editor-mode");
 

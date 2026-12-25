@@ -104,3 +104,9 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
 - **Commit:** `feat: calcular circuitos y mostrar el método empleado`
 - **Detalle:** `gui/web/circuit-solve.js` (análisis nodal modificado, DC y AC con fasores, diodo ideal), ecuaciones LCK con supernodos o LVK por lazos, tabla de efectos y botón de inversión de polaridad. Pendiente: mallas y supermallas.
 - **Pruebas:** unitarias contra resultados calculados a mano y capturas en Linux, con el botón de polaridad accionado. No probado en Windows.
+
+## 2026-12-24 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `fix: registrar en Windows un ejecutable propio y añadir desinstalador`
+- **Detalle:** El administrador informó que la app no aparecía en "Abrir con". Causa probable: se registraba `pythonw.exe`. El instalador compila `MyMDHub.exe` como lanzador. También se corrige la apertura de archivos con `%` o símbolos en el nombre.
+- **Pruebas:** revisión del script; NO ejecutado en Windows (pendiente del administrador).
