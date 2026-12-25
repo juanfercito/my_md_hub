@@ -20,6 +20,14 @@ mantener la aplicación 100% funcional sin conexión a internet.
   (`vendor/katex/contrib/LICENSE-mhchem`)
 - **Proyecto original**: https://github.com/KaTeX/KaTeX
 
+## SmilesDrawer
+
+- **Uso**: estructuras de moléculas, dentro de un marco aislado.
+- **Ubicación**: `gui/web/vendor/smiles/` (versión 2.4.2)
+- **Licencia**: MIT (`vendor/smiles/LICENSE.md`); incluye chroma-js (BSD-3-Clause
+  y Apache 2.0)
+- **Proyecto original**: https://github.com/reymond-group/smilesDrawer
+
 ## Mermaid
 
 - **Uso**: diagramas de redes, secuencias y flujo, dentro de un marco aislado.

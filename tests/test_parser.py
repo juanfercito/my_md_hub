@@ -93,6 +93,10 @@ class CircuitTest(unittest.TestCase):
         self.assertIn('<div class="diagram">flowchart LR', html)
         self.assertIn("A --&gt; B_1", html)
 
+    def test_smiles_block_reaches_the_browser_as_text(self):
+        html = parse_md("```smiles\nCC(=O)O Ácido acético\n```")
+        self.assertIn('<div class="molecule">CC(=O)O Ácido acético', html)
+
 
 if __name__ == "__main__":
     unittest.main()

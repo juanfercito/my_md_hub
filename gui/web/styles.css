@@ -200,6 +200,12 @@ button:hover { filter: brightness(0.95); }
 /* Diagramas Mermaid (diagrams.js) */
 .diagram { margin-bottom: 16px; overflow-x: auto; }
 .diagram img { max-width: 100%; }
+/* Estructuras de moléculas */
+.molecule { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; margin-bottom: 16px; }
+.molecule figure { margin: 0; text-align: center; }
+.molecule img { max-width: 100%; max-height: 260px; }
+.molecule figcaption { font-size: 13px; opacity: 0.8; }
+
 /* El marco aislado queda fuera de la vista, pero con tamaño para poder medir */
 .diagram-frame { position: absolute; left: -10000px; top: 0; width: 1200px; height: 800px; border: 0; visibility: hidden; }
 

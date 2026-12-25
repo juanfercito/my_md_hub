@@ -72,6 +72,8 @@ const FORMULA_ACTIONS = toActions([
 ]);
 
 const CHEMISTRY_ACTIONS = toActions([
+  ["⌬ Molécula", "Estructura en notación SMILES (una por línea)",
+    "\n```smiles\nc1ccccc1 Benceno\nCC(=O)O Ácido acético\n```\n"],
   ["H₂O", "Fórmula química", String.raw`$\ce{H2O}$`],
   ["→", "Reacción", String.raw`$\ce{2H2 + O2 -> 2H2O}$`],
   ["⇌", "Equilibrio", String.raw`$\ce{N2 + 3H2 <=> 2NH3}$`],

@@ -18,5 +18,11 @@
     "files": {
       "highlight/highlight.min.js": "fbba7a47e6c37a6ba2075deb1ae30221d271ca9993883b2a8a1f43476b501769"
     }
+  },
+  "smiles-drawer": {
+    "version": "2.4.2",
+    "files": {
+      "smiles/smiles-drawer.min.js": "3c756602a120b8ac1590fd7d79e84458a851aacef1243d3974c2289b88f4e45d"
+    }
   }
 }

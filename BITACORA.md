@@ -122,3 +122,9 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
 - **Commit:** `build: actualizar setuptools a 84.1.0`
 - **Detalle:** corrige el aviso GHSA-xmj3-9gf7-h52w.
 - **Pruebas:** instalación limpia de `requirements.txt` y pruebas en Linux; la consulta de avisos ya no devuelve ninguno. No probado en Windows.
+
+## 2026-12-24 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `feat: dibujar estructuras de moléculas desde notación SMILES`
+- **Detalle:** SmilesDrawer 2.4.2 (huella verificada con jsDelivr) en un iframe aislado, con la misma configuración que Mermaid. Bloques ```smiles y plantilla en Química.
+- **Pruebas:** unitarias y captura en Linux, incluida una notación errónea. El sondeo de aislamiento no se repitió para este marco. No probado en Windows.

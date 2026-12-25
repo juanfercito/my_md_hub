@@ -21,6 +21,7 @@ con doble clic en cualquier `.md`.
   potencias y efectos; `frecuencia 60 Hz` calcula en AC. Hay un botón para invertir la polaridad.
   Valores: `R1 = 4,7 kΩ`, `10 µF`, `V1 = 12 V ∠ 30°`. Un interruptor está abierto salvo que diga `cerrado`.
 - Vista previa en vivo mientras editas.
+- Estructuras de moléculas en bloques ```` ```smiles ```` (una notación SMILES por línea, con nombre opcional).
 - Diagramas Mermaid (redes, secuencias, flujo) en bloques ```` ```mermaid ````, sin conexión y aislados.
 - "Buscar actualizaciones" avisa además de alertas de seguridad de los componentes de terceros.
 - Fórmulas LaTeX y notación química (`\ce{}`) dibujadas con KaTeX, sin conexión.
