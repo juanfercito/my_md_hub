@@ -116,3 +116,9 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
 - **Commit:** `feat: análisis de mallas y supermallas`
 - **Detalle:** `gui/web/circuit-mesh.js` obtiene las mallas del dibujo, plantea LVK (con supermallas) y contrasta con el nodal. Las ecuaciones nodales muestran además los valores.
 - **Pruebas:** unitarias contra resultados a mano, plantillas del menú y captura en Linux. No probado en Windows.
+
+## 2026-12-24 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `build: actualizar setuptools a 84.1.0`
+- **Detalle:** corrige el aviso GHSA-xmj3-9gf7-h52w.
+- **Pruebas:** instalación limpia de `requirements.txt` y pruebas en Linux; la consulta de avisos ya no devuelve ninguno. No probado en Windows.
