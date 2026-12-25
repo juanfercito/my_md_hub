@@ -43,7 +43,7 @@ class CircuitSolveTest(unittest.TestCase):
     """Compara con resultados calculados a mano."""
 
     def solve(self, source, invert=False):
-        files = [str(SCRIPT.with_name("circuit-solve.js")), str(SCRIPT)]
+        files = [str(SCRIPT.with_name(n)) for n in ("circuit-solve.js", "circuit-mesh.js", "circuit.js")]
         code = (
             "const fs = require('fs'), vm = require('vm');"
             "const ctx = vm.createContext({});"
@@ -51,9 +51,11 @@ class CircuitSolveTest(unittest.TestCase):
             "try { let p = ctx.parseCircuit(process.argv[1]);"
             f" if ({json.dumps(invert)}) p = ctx.invertSources(p);"
             " const a = ctx.analyzeCircuit(p, p.frequency);"
+            " const m = p.method === 'mallas' ? ctx.meshAnalysis(p, a) : null;"
             " process.stdout.write(JSON.stringify({ r: Object.fromEntries(a.results.map(x => [x.element.name,"
             " {v: x.v.re, vi: x.v.im, i: x.i.re, p: x.s.re}])),"
-            " nodal: ctx.nodalEquations(a), lvk: ctx.loopEquations(a) })); }"
+            " nodal: ctx.nodalEquations(a), lvk: ctx.loopEquations(a),"
+            " mesh: m && { i: m.currents.map(c => [c.re, c.im]), titles: m.equations.map(e => e.title) } })); }"
             "catch (e) { process.stdout.write(JSON.stringify({ error: e.message })); }"
         )
         out = subprocess.run(["node", "-e", code, source], capture_output=True, text=True, encoding="utf-8", check=True)
@@ -61,6 +63,34 @@ class CircuitSolveTest(unittest.TestCase):
 
     def assertBalanced(self, result):
         self.assertAlmostEqual(sum(e["p"] for e in result["r"].values()), 0, places=6)
+
+    def test_two_meshes(self):
+        out = self.solve("metodo mallas\nV 0,0 0,2 10 V\nR 0,0 2,0 2 Ω\nR 2,0 2,2 4 Ω\n"
+                         "R 2,0 4,0 2 Ω\nR 4,0 4,2 2 Ω\nW 0,2 2,2\nW 2,2 4,2")
+        # 6 I1 - 4 I2 = 10  y  -4 I1 + 8 I2 = 0  ->  I1 = 2.5, I2 = 1.25
+        self.assertAlmostEqual(out["mesh"]["i"][0][0], 2.5, places=6)
+        self.assertAlmostEqual(out["mesh"]["i"][1][0], 1.25, places=6)
+
+    def test_supermesh(self):
+        out = self.solve("metodo mallas\nV 0,0 0,2 10 V\nR 0,0 2,0 2 Ω\nI 2,0 2,2 2 A\n"
+                         "R 2,0 4,0 3 Ω\nR 4,0 4,2 5 Ω\nW 0,2 2,2\nW 2,2 4,2")
+        # I1 - I2 = 2  y  2 I1 + 8 I2 = 10  ->  I1 = 2.6, I2 = 0.6
+        self.assertAlmostEqual(out["mesh"]["i"][0][0], 2.6, places=6)
+        self.assertAlmostEqual(out["mesh"]["i"][1][0], 0.6, places=6)
+        self.assertTrue(any("supermalla" in t for t in out["mesh"]["titles"]))
+
+    def test_outer_current_source_fixes_its_mesh(self):
+        out = self.solve("metodo mallas\nI 0,2 0,0 3 A\nR 0,0 2,0 1 Ω\nR 2,0 2,2 2 Ω\nW 0,2 2,2")
+        self.assertAlmostEqual(out["mesh"]["i"][0][0], 3, places=6)
+
+    def test_ac_meshes_match_nodal(self):
+        out = self.solve("metodo mallas\nfrecuencia 60 Hz\nV 0,0 0,2 120 V\nR 0,0 2,0 10 Ω\n"
+                         "C 2,0 2,2 100 µF\nL 2,0 4,0 20 mH\nR 4,0 4,2 50 Ω\nW 0,2 2,2\nW 2,2 4,2")
+        self.assertEqual(len(out["mesh"]["i"]), 2)
+
+    def test_crossing_wires_are_refused_for_meshes(self):
+        out = self.solve("metodo mallas\nV 0,0 0,2 5 V\nR 0,0 2,2 1 Ω\nW 0,2 2,0\nW 2,0 2,2")
+        self.assertIn("cruzarse", out["error"])
 
     def test_voltage_divider(self):
         out = self.solve("V 0,0 0,2 12 V\nR 0,0 2,0 1 kΩ\nR 2,0 2,2 2 kΩ\nW 0,2 2,2")

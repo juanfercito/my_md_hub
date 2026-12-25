@@ -190,6 +190,7 @@ button:hover { filter: brightness(0.95); }
 .circuit svg { max-width: 100%; height: auto; }
 .circuit text { fill: currentColor; stroke: none; font-size: 14px; }
 .circuit text.node-label { fill: var(--accent-color); font-size: 12px; font-weight: 600; }
+.circuit text.mesh-label { fill: var(--accent-color); font-size: 13px; font-weight: 600; }
 .circuit-report { margin-top: 12px; border-left: 3px solid var(--accent-color); padding-left: 14px; }
 .circuit-report p { margin-bottom: 8px; }
 .circuit-step { font-weight: 600; }

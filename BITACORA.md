@@ -110,3 +110,9 @@ Formato: fecha — autor — commit (asunto) — detalle — pruebas.
 - **Commit:** `fix: registrar en Windows un ejecutable propio y añadir desinstalador`
 - **Detalle:** El administrador informó que la app no aparecía en "Abrir con". Causa probable: se registraba `pythonw.exe`. El instalador compila `MyMDHub.exe` como lanzador. También se corrige la apertura de archivos con `%` o símbolos en el nombre.
 - **Pruebas:** revisión del script; NO ejecutado en Windows (pendiente del administrador).
+
+## 2026-12-24 — Claude (agente IA), a petición del administrador
+
+- **Commit:** `feat: análisis de mallas y supermallas`
+- **Detalle:** `gui/web/circuit-mesh.js` obtiene las mallas del dibujo, plantea LVK (con supermallas) y contrasta con el nodal. Las ecuaciones nodales muestran además los valores.
+- **Pruebas:** unitarias contra resultados a mano, plantillas del menú y captura en Linux. No probado en Windows.

@@ -3,7 +3,7 @@
 // Dibuja y, si el bloque lo pide, calcula (ver circuit-solve.js). No simula.
 //
 // Cada línea es:  TIPO x1,y1 x2,y2 etiqueta      (tierra:  GND x,y)
-// Directivas opcionales:  metodo nodal | metodo lvk | frecuencia 60 Hz
+// Directivas opcionales:  metodo nodal | metodo mallas | metodo lvk | frecuencia 60 Hz
 // Tipos: R resistencia, C condensador, L bobina, V fuente de voltaje,
 //        I fuente de corriente, D diodo, SW interruptor, W cable.
 // ============================================================
@@ -32,8 +32,9 @@ function parseCircuit(source) {
     const method = line.match(/^(?:m[eé]todo\s+(.+)|calcular)$/i);
     if (method) {
       const wanted = (method[1] || "nodal").toLowerCase();
-      parts.method = { nodal: "nodal", lck: "nodal", supernodos: "nodal", lvk: "lvk" }[wanted];
-      if (!parts.method) throw new Error(`Línea ${index + 1}: método «${wanted}» no disponible (usa nodal o lvk)`);
+      parts.method = { nodal: "nodal", nodos: "nodal", supernodos: "nodal", lck: "nodal",
+        mallas: "mallas", supermallas: "mallas", lvk: "lvk" }[wanted];
+      if (!parts.method) throw new Error(`Línea ${index + 1}: método «${wanted}» no disponible (usa nodal, mallas o lvk)`);
       return;
     }
     const frequency = line.match(/^frecuencia\s+(\d+(?:[.,]\d+)?)\s*(k|M|G)?\s*(?:Hz)?$/i);
@@ -115,7 +116,7 @@ function circuitToSvg(source) {
   return drawCircuit(parseCircuit(source));
 }
 
-function drawCircuit(parts, nodeLabels = new Map()) {
+function drawCircuit(parts, nodeLabels = new Map(), meshCenters = []) {
   const points = parts.flatMap((p) => p.points);
 
   // Punto de unión donde se juntan tres o más extremos
@@ -137,6 +138,7 @@ function drawCircuit(parts, nodeLabels = new Map()) {
     `fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` +
     parts.map(drawPart).join("") + dots.join("") +
     [...nodeLabels].map(([name, [x, y]]) => `<text class="node-label" x="${x - 6}" y="${y - 7}" text-anchor="end">${escapeSvg(name)}</text>`).join("") +
+    meshCenters.map(([x, y], i) => `<text class="mesh-label" x="${x}" y="${y + 32}" text-anchor="middle">↻ J${i + 1}</text>`).join("") +
     "</svg>";
 }
 
@@ -171,27 +173,40 @@ function resultsTable(analysis) {
   return table;
 }
 
-function analysisReport(analysis, method) {
+function analysisReport(analysis, method, mesh) {
   const { omega, frequency, voltages, results } = analysis;
   const report = element("div", undefined, "circuit-report");
   const regime = omega ? `AC senoidal, f = ${formatNumber(frequency, "Hz")} (valores eficaces)` : "DC, régimen permanente";
 
-  report.appendChild(element("h4", method === "lvk"
-    ? "Método: ley de voltajes de Kirchhoff (LVK)"
-    : "Método: análisis nodal (LCK)"));
+  const titles = {
+    nodal: "Método: análisis nodal (LCK, nodos y supernodos)",
+    mallas: "Método: análisis de mallas (LVK, mallas y supermallas)",
+    lvk: "Método: ley de voltajes de Kirchhoff (LVK)",
+  };
+  const laws = {
+    nodal: String.raw`\sum_{\text{nodo}} I_k = 0`,
+    mallas: String.raw`\sum_{\text{malla}} V_k = 0`,
+    lvk: String.raw`\sum_{\text{lazo}} V_k = 0`,
+  };
+  report.appendChild(element("h4", titles[method]));
   report.appendChild(element("p", `Régimen: ${regime}.`));
-  report.appendChild(formula(method === "lvk" ? String.raw`\sum_{\text{lazo}} V_k = 0` : String.raw`\sum_{\text{nodo}} I_k = 0`));
+  report.appendChild(formula(laws[method]));
   if (omega) report.appendChild(formula(String.raw`\omega = 2\pi f, \quad Z_R = R, \quad Z_L = j\omega L, \quad Z_C = \frac{1}{j\omega C}`));
 
-  const equations = method === "lvk" ? loopEquations(analysis) : nodalEquations(analysis);
-  equations.forEach(({ title, tex, values }) => {
+  const equations = method === "mallas" ? mesh.equations
+    : method === "lvk" ? loopEquations(analysis) : nodalEquations(analysis);
+  equations.forEach(({ title, tex, values, text }) => {
     report.appendChild(element("p", `${title}:`, "circuit-step"));
     report.appendChild(formula(tex));
-    if (values) report.appendChild(element("p", values, "circuit-values"));
+    if (values) report.appendChild(formula(values));
+    if (text) report.appendChild(element("p", text, "circuit-values"));
   });
 
-  if (method !== "lvk") {
+  if (method === "nodal") {
     report.appendChild(element("p", `Tensiones de nodo: ${voltages.map(([n, v]) => `${n} = ${formatPhasor(v, "V", omega)}`).join(" · ")}`));
+  }
+  if (method === "mallas") {
+    report.appendChild(element("p", `Corrientes de malla: ${mesh.currents.map((c, i) => `J${i + 1} = ${formatPhasor(c, "A", omega)}`).join(" · ")}`));
   }
   report.appendChild(resultsTable(analysis));
 
@@ -205,20 +220,23 @@ function showCircuit(node, parts, inverted) {
   const shown = inverted ? invertSources(parts) : parts;
   const children = [];
   let labels;
+  let centers;
   let report;
 
   if (shown.method) {
     try {
       const analysis = analyzeCircuit(shown, shown.frequency);
-      labels = analysis.labels;
-      report = analysisReport(analysis, shown.method);
+      const mesh = shown.method === "mallas" ? meshAnalysis(shown, analysis) : null;
+      labels = mesh ? undefined : analysis.labels;
+      centers = mesh?.centers;
+      report = analysisReport(analysis, shown.method, mesh);
     } catch (e) {
       report = element("p", e.message, "circuit-error");
     }
   }
 
   const drawing = element("div");
-  drawing.innerHTML = drawCircuit(shown, labels); // las etiquetas van escapadas
+  drawing.innerHTML = drawCircuit(shown, labels, centers); // las etiquetas van escapadas
   children.push(drawing);
 
   if (shown.some((p) => "VI".includes(p.type))) {

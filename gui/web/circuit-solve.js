@@ -88,7 +88,7 @@ function buildNetwork(parts) {
     const fallback = `${part.type}${counters[part.type]}`;
     const values = "RCLVI".includes(part.type) ? readValue(part, fallback)
       : { name: part.label.split(/[\s=]/)[0] || fallback };
-    elements.push({ type: part.type, ...values, a: joined.find(key(part.points[0])), b: joined.find(key(part.points[1])) });
+    elements.push({ part, type: part.type, ...values, a: joined.find(key(part.points[0])), b: joined.find(key(part.points[1])) });
   });
   if (!elements.length) throw new Error("No hay componentes que calcular.");
 
@@ -240,21 +240,36 @@ function nodalEquations({ elements, reference, names, branches, omega }) {
     if (root === groups.find(reference)) return; // tensiones ya fijadas
     const inside = new Set(list);
     let tex = "";
+    let values = "";
     elements.forEach((e) => {
       if (branches.includes(e) || inside.has(e.a) === inside.has(e.b)) return;
       if (e.type === "C" && !omega) return;
       const [from, to] = inside.has(e.a) ? [e.a, e.b] : [e.b, e.a];
       let sign = "+";
+      const value = (unit) => `\\text{${formatNumber(e.value, unit)}}`;
       let term;
-      if (e.type === "R") term = `\\frac{${drop(from, to)}}{${latexName(e.name)}}`;
-      else if (e.type === "C") term = `j\\omega ${latexName(e.name)}\\,${drop(from, to)}`;
-      else if (e.type === "L") term = `\\frac{${drop(from, to)}}{j\\omega ${latexName(e.name)}}`;
-      else if (e.type === "I") { term = latexName(e.name); sign = from === e.a ? "+" : "-"; }
-      else return;
-      tex += tex || sign === "-" ? ` ${sign} ${term}` : term;
+      let number;
+      if (e.type === "R") {
+        term = `\\frac{${drop(from, to)}}{${latexName(e.name)}}`;
+        number = `\\frac{${drop(from, to)}}{${value("Ω")}}`;
+      } else if (e.type === "C") {
+        term = `j\\omega ${latexName(e.name)}\\,${drop(from, to)}`;
+        number = `j\\omega\\,${value("F")}\\,${drop(from, to)}`;
+      } else if (e.type === "L") {
+        term = `\\frac{${drop(from, to)}}{j\\omega ${latexName(e.name)}}`;
+        number = `\\frac{${drop(from, to)}}{j\\omega\\,${value("H")}}`;
+      } else if (e.type === "I") {
+        term = latexName(e.name);
+        number = value("A");
+        sign = from === e.a ? "+" : "-";
+      } else return;
+      const prefix = tex || sign === "-" ? ` ${sign} ` : "";
+      tex += prefix + term;
+      values += prefix + number;
     });
     const label = list.map((n) => names.get(n)).join(", ");
-    equations.push({ title: list.length > 1 ? `LCK en el supernodo {${label}}` : `LCK en ${label}`, tex: `${tex || "0"} = 0` });
+    equations.push({ title: list.length > 1 ? `LCK en el supernodo {${label}}` : `LCK en ${label}`,
+      tex: `${tex || "0"} = 0`, values: `${values || "0"} = 0` });
   });
   return equations;
 }
@@ -291,6 +306,6 @@ function loopEquations({ results, names, reference, omega }) {
     const terms = walk.map(({ r, start }) => ({ sign: start === r.element.a ? 1 : -1, r }));
     const symbols = terms.map(({ sign, r }, i) => `${sign < 0 ? "-" : i ? "+" : ""} V_{${latexName(r.element.name)}}`).join(" ");
     const values = terms.map(({ sign, r }) => `(${formatPhasor(cx(sign * r.v.re, sign * r.v.im), "V", omega)})`).join(" + ");
-    return { title: `Lazo ${index + 1}`, tex: `${symbols} = 0`, values: `${values} = 0` };
+    return { title: `Lazo ${index + 1}`, tex: `${symbols} = 0`, text: `${values} = 0` };
   });
 }

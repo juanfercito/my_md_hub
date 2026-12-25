@@ -83,6 +83,8 @@ const CHEMISTRY_ACTIONS = toActions([
 ]);
 
 const CIRCUIT_ACTIONS = toActions([
+  ["Mallas", "Dos mallas con supermalla",
+    "\n```circuito\nmetodo mallas\nV 0,0 0,2 V1 = 10 V\nR 0,0 2,0 R1 = 2 Ω\nI 2,0 2,2 I1 = 2 A\nR 2,0 4,0 R2 = 3 Ω\nR 4,0 4,2 R3 = 5 Ω\nW 0,2 2,2\nW 2,2 4,2\n```\n"],
   ["AC RC", "Circuito senoidal con cálculo",
     "\n```circuito\nmetodo nodal\nfrecuencia 60 Hz\nV 0,0 0,2 V1 = 120 V ∠ 0°\nR 0,0 2,0 R1 = 1 kΩ\nC 2,0 2,2 C1 = 2.2 µF\nW 0,2 2,2\nGND 0,2\n```\n"],
   ["⎓ Esquema", "Dibujo de un circuito (edita las líneas)",

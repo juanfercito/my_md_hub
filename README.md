@@ -16,7 +16,8 @@ con doble clic en cualquier `.md`.
 - Render de Markdown con estilo tipo GitHub (tablas, listas de tareas, citas, código con resaltado de sintaxis offline).
 - Esquemas eléctricos sencillos escritos como texto en un bloque ```` ```circuito ````:
   cada línea es `TIPO x1,y1 x2,y2 etiqueta` (`R`, `C`, `L`, `V`, `I`, `D`, `SW`, `W`) o `GND x,y`.
-  Con `metodo nodal` (incluye supernodos) o `metodo lvk` muestra ecuaciones, tensiones, corrientes,
+  Con `metodo nodal` (incluye supernodos), `metodo mallas` (incluye supermallas; los tramos no
+  pueden cruzarse) o `metodo lvk` muestra ecuaciones, tensiones, corrientes,
   potencias y efectos; `frecuencia 60 Hz` calcula en AC. Hay un botón para invertir la polaridad.
   Valores: `R1 = 4,7 kΩ`, `10 µF`, `V1 = 12 V ∠ 30°`. Un interruptor está abierto salvo que diga `cerrado`.
 - Vista previa en vivo mientras editas.
